@@ -15,16 +15,58 @@
  "bai-dp": {
   "tx": "{\"30\":3.5,\"90\":4,\"180\":8,\"365\":10.5}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "imposto outras condições# #depósitos a prazo bai # #% #% #% #% iac – #% notas (#) e (#)outras despesas associadasn/aoperação",
+   "nums": [
+    30,
+    90180365,
+    2,
+    3.5,
+    4,
+    8,
+    10.5,
+    10,
+    1,
+    2
+   ]
+  }
  },
  "bai-rc": {
   "falhas": 0,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "marca": {
+   "molde": "acresceimposto outras condições#rendimento crescente # #% #% #% #% iac – #% nota (#) e (#)outras despesas associadasn/a banco",
+   "nums": [
+    90180270365,
+    2,
+    5.5,
+    12.75,
+    13,
+    13.25,
+    10,
+    1,
+    2
+   ]
+  },
+  "tx": "{\"365\":[5.5,12.75,13,13.25]}",
+  "lido": "2026-12-24"
  },
  "bai-di": {
   "tx": "{\"180\":9}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "# tanb dias acresce imposto outras condições#dp directo # #% iac – #% nota (#) e (#)outras despesas associadasn/a banco",
+   "nums": [
+    1,
+    180,
+    2,
+    9,
+    10,
+    1,
+    2
+   ]
+  }
  },
  "atl-dp": {
   "marca": {
@@ -176,43 +218,144 @@
  "bfa-sc": {
   "tx": "{\"90\":4.25}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "aplicável# entrega não aplicável#. taxa de remuneração # tanb #%# tanl não aplicável# tael não aplicável# remuneração",
+   "nums": [
+    10.4,
+    11,
+    11.1,
+    4.25,
+    11.2,
+    11.3,
+    11.4
+   ]
+  }
  },
  "bfa-jt": {
   "tx": "{\"365\":9.5}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "aplicável # entrega não aplicável#. taxa de remuneração# tanb #% kz / #% usd # tanl não aplicável # tael não aplicável",
+   "nums": [
+    10.4,
+    11,
+    11.1,
+    9.5,
+    0.85,
+    11.2,
+    11.3
+   ]
+  }
  },
  "bic-ck": {
-  "falhas": 4,
+  "falhas": 5,
   "motivo": "o site recusou a leitura: 403"
  },
  "kev-ik": {
-  "falhas": 4,
+  "falhas": 5,
   "motivo": "o site recusou a leitura: 403"
  },
  "bci-mv": {
   "tx": "{\"180\":11}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "reforços#. taxa de remuneração# taxa anual nominal bruta (tanb) #%# taxa anual nominal liquida (tanl) #%#. remuneração",
+   "nums": [
+    10,
+    10.1,
+    11,
+    10.2,
+    9.9,
+    11
+   ]
+  }
  },
  "bci-pj": {
   "tx": "{\"90\":10}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "depósito#. taxa de remuneração# taxa anual nominal bruta (tanb) #%# taxa anual nominal líquida (tanl) #% tanb deduzido o",
+   "nums": [
+    10,
+    10.1,
+    10,
+    10.2,
+    9
+   ]
+  }
  },
  "bci-sm": {
   "tx": "{\"92\":11}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "reforços#. taxa de remuneração# taxa anual nominal bruta (tanb) #%# taxa anual nominal líquida (tanl) #%#. remuneração",
+   "nums": [
+    10,
+    10.1,
+    11,
+    10.2,
+    9.9,
+    11
+   ]
+  }
  },
  "std-dp": {
   "falhas": 0,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "marca": {
+   "molde": "conta- - -# # # #depósito a prazo standard - #% até #%#% até #%#% até #%#% até #% - #% até #% iac #%nota (#) nota (#) nota (#) nota #)depósito",
+   "nums": [
+    15,
+    30,
+    60,
+    90180270365,
+    3.2,
+    3.99,
+    4.98,
+    5.78,
+    5.71,
+    7.06,
+    7.56,
+    8.91,
+    8.81,
+    10.16,
+    10,
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "tx": "{\"30\":3.2,\"60\":4.98,\"90\":5.71,\"180\":7.56,\"365\":8.81}",
+  "lido": "2026-12-24"
  },
  "std-vc": {
   "falhas": 0,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "marca": {
+   "molde": "(#) nota (#) nota (#) nota #)depósito a prazo vencedor - - - #% até #% #% até #% - #% até #% iac #%nota (#) nota (#) nota (#)depósito a prazo",
+   "nums": [
+    1,
+    2,
+    3,
+    5,
+    4,
+    6,
+    4.25,
+    6.25,
+    4.75,
+    6.75,
+    10,
+    1,
+    2,
+    5
+   ]
+  },
+  "tx": "{\"90\":4,\"180\":4.25,\"365\":4.75}",
+  "lido": "2026-12-24"
  },
  "sol-av": {
   "marca": {
@@ -260,75 +403,153 @@
   "falhas": 0
  },
  "bic-ma": {
-  "falhas": 0,
+  "falhas": 1,
   "motivo": "o site recusou a leitura: 403"
  },
  "bic-po": {
-  "falhas": 0,
+  "falhas": 1,
   "motivo": "o site recusou a leitura: 403"
  },
  "bic-cm": {
-  "falhas": 0,
+  "falhas": 1,
   "motivo": "o site recusou a leitura: 403"
  },
  "bpc-dp": {
   "falhas": 0,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "marca": {
+   "molde": "em moeda nacional - taxa fixa(montante mínimo aoa #) #% #% #% #% #% iac - #% do valor do juro (#)nota (#): arredondamento da taxa",
+   "nums": [
+    10000,
+    5.5,
+    7,
+    9,
+    11,
+    13.5,
+    10,
+    1,
+    1
+   ]
+  },
+  "tx": "{\"30\":5.5,\"60\":7,\"90\":9,\"180\":11,\"360\":13.5}",
+  "lido": "2026-12-24"
  },
  "cxa-fa": {
-  "falhas": 4,
+  "falhas": 5,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-ka": {
-  "falhas": 4,
+  "falhas": 5,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-cd": {
-  "falhas": 4,
+  "falhas": 5,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-pf": {
-  "falhas": 4,
+  "falhas": 5,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-es": {
-  "falhas": 4,
+  "falhas": 5,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-rm": {
-  "falhas": 4,
+  "falhas": 5,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-rc": {
-  "falhas": 4,
+  "falhas": 5,
   "motivo": "o site recusou a leitura: 403"
  },
  "yet-mn": {
   "tx": "{\"63\":{\"esc\":[[25000,4.2],[2000000,4.6],[5000000,5],[10000000,5.4],[50000000,6]]},\"90\":{\"esc\":[[25000,5.5],[2000000,5.9],[5000000,6.3],[10000000,6.7],[50000000,7.2]]},\"180\":{\"esc\":[[25000,6.5],[2000000,6.9],[5000000,7.3],[10000000,7.7],[50000000,8.2]]},\"365\":{\"esc\":[[25000,7.5],[2000000,8],[5000000,8.5],[10000000,9.3],[50000000,10.1]]}}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "# #depósito a prazo moeda nacional# – # kz #% #% - - #% #% - -iac #% nota (#) (#)(#)# – # kz #% #% - - #% #% - -# – # kz #% #% - - #% #% - -# – # kz #% #% - - #% #% - -> = # kz #% #% - - #% #% - -é permitida a mobilização antecipada com penalização total",
+   "nums": [
+    90120150180365730,
+    1825,
+    25000,
+    1999999,
+    4.2,
+    5.5,
+    6.5,
+    7.5,
+    10,
+    1,
+    2,
+    3,
+    2000000,
+    4999999,
+    4.6,
+    5.9,
+    6.9,
+    8,
+    5000000,
+    9999999,
+    5,
+    6.3,
+    7.3,
+    8.5,
+    10000000,
+    49999999,
+    5.4,
+    6.7,
+    7.7,
+    9.3,
+    50000000,
+    6,
+    7.2,
+    8.2,
+    10.1
+   ]
+  }
  },
  "yet-bv": {
   "tx": "{\"90\":11}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 1,
+  "motivo": "as taxas estão na fonte, mas não juntas"
  },
  "yet-rm": {
   "tx": "{\"365\":12.5}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 1,
+  "motivo": "as taxas estão na fonte, mas não juntas"
  },
  "yet-an": {
   "tx": "{\"365\":14}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "correspondentes são suportadas pelo cliente (acrescidas de iva à taxa de #%).nota (#): caso seja concedido crédito no âmbito das operações",
+   "nums": [
+    14,
+    3
+   ]
+  }
  },
  "yet-ms": {
   "falhas": 0,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "marca": {
+   "molde": "yetu mais sustentabilidade nota (#) (#) (#)min # kz - - - #% - - #% #% - - iac #%permite mobilização antecipada com penalização total",
+   "nums": [
+    1,
+    2,
+    3,
+    500000,
+    12,
+    13,
+    14,
+    10
+   ]
+  },
+  "tx": "{\"90\":12,\"180\":13,\"365\":14}",
+  "lido": "2026-12-24"
  },
  "yet-nt": {
-  "falhas": 4,
+  "falhas": 5,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bni-20": {
@@ -389,39 +610,211 @@
  "bni-sf": {
   "tx": "{\"90\":{\"esc\":[[5000000,10.4],[50000000,11.2]]},\"180\":{\"esc\":[[5000000,12],[50000000,12.8]]}}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "imposto outras condições% mn valor anualtaxas de juro tanb dias#% #%escalão por montante [# aoa - # aoa] #% #%iac – #% nota (#) (#) (#) (#) (#)escalão por montante [",
+   "nums": [
+    11.2,
+    12.8,
+    5000000,
+    49000000,
+    10.4,
+    12,
+    10,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  }
  },
  "bni-rj": {
   "tx": "{\"180\":11.2}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "imposto outras condições% mn valor anualtaxas de juro tanb dias#% #%escalão por montante [# aoa - # aoa]",
+   "nums": [
+    11.2,
+    12.8,
+    5000000,
+    49000000
+   ]
+  }
  },
  "bni-km": {
   "tx": "{\"365\":{\"esc\":[[500000,10.9]],\"max\":100000000}}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 1,
+  "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bni-nt": {
   "falhas": 0,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "marca": {
+   "molde": "#escalão por montante [ de # até # aoa] #% #% #% #% #% #% #% iac – #% nota (#) (#) (#) (#) (#)escalão por montante [# aoa - # aoa] #% #% #% #% #% #% #% iac – #% nota (#) (#) (#) (#) (#)escalão por montante [# aoa - # aoa] #% #% #% #% #% #% #% iac – #% nota (#) (#) (#) (#) (#)escalão por montante [# aoa - # aoa] #% #% #% #% #% #% #% iac – #% nota (#) (#) (#) (#) (#)escalão por montante [≥ # aoa] #% #% #% #% #% #% #% iac – #% nota (#) (#) (#) (#) (#)abertura, manutenção e",
+   "nums": [
+    90180360,
+    20000,
+    99999.99,
+    2.15,
+    2.4,
+    8.32,
+    8.44,
+    8.56,
+    8.68,
+    8.8,
+    10,
+    1,
+    2,
+    3,
+    4,
+    5,
+    100000,
+    5000000,
+    2.55,
+    2.8,
+    8.72,
+    8.84,
+    8.96,
+    9.08,
+    9.2,
+    10,
+    1,
+    2,
+    3,
+    4,
+    5,
+    5000001,
+    50000000,
+    2.95,
+    3.2,
+    9.12,
+    9.24,
+    9.36,
+    9.48,
+    9.6,
+    10,
+    1,
+    2,
+    3,
+    4,
+    5,
+    50000001,
+    100000000,
+    3.35,
+    3.6,
+    9.52,
+    9.64,
+    9.76,
+    9.88,
+    10,
+    10,
+    1,
+    2,
+    3,
+    4,
+    5,
+    100000001,
+    3.75,
+    4,
+    9.92,
+    10.04,
+    10.16,
+    10.28,
+    10.4,
+    10,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "tx": "{\"7\":{\"esc\":[[20000,2.15],[100000,2.55],[5000001,2.95],[50000001,3.35],[100000001,3.75]]},\"15\":{\"esc\":[[20000,2.4],[100000,2.8],[5000001,3.2],[50000001,3.6],[100000001,4]]},\"30\":{\"esc\":[[20000,8.32],[100000,8.72],[5000001,9.12],[50000001,9.52],[100000001,9.92]]},\"60\":{\"esc\":[[20000,8.44],[100000,8.84],[5000001,9.24],[50000001,9.64],[100000001,10.04]]},\"90\":{\"esc\":[[20000,8.56],[100000,8.96],[5000001,9.36],[50000001,9.76],[100000001,10.16]]},\"180\":{\"esc\":[[20000,8.68],[100000,9.08],[5000001,9.48],[50000001,9.88],[100000001,10.28]]},\"360\":{\"esc\":[[20000,8.8],[100000,9.2],[5000001,9.6],[50000001,10],[100000001,10.4]]}}",
+  "lido": "2026-12-24"
  },
  "bni-mn": {
   "tx": "{\"30\":{\"esc\":[[100000,7.22],[5000001,7.62],[50000001,8.02],[100000001,8.42]]},\"60\":{\"esc\":[[100000,7.34],[5000001,7.74],[50000001,8.14],[100000001,8.54]]},\"90\":{\"esc\":[[100000,7.46],[5000001,7.86],[50000001,8.26],[100000001,8.66]]},\"180\":{\"esc\":[[100000,7.58],[5000001,7.98],[50000001,8.38],[100000001,8.78]]},\"360\":{\"esc\":[[100000,7.7],[5000001,8.1],[50000001,8.5],[100000001,8.9]]}}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 1,
+  "motivo": "faltam na fonte 1 de 20 taxas: 7,22%"
  },
  "bch-sm": {
   "falhas": 0,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "marca": {
+   "molde": "prazo% mn valor anual# dias # dias # dias # dias # dias#% #% #% #% #% iac #%nota (#) e (#)n/a n/a n/a n/a #% iac #%nota (#)",
+   "nums": [
+    30,
+    60,
+    90,
+    180,
+    360,
+    6.04,
+    6.72,
+    7.32,
+    9.67,
+    10.07,
+    10,
+    1,
+    2,
+    3.5,
+    10,
+    1
+   ]
+  },
+  "tx": "{\"30\":6.04,\"60\":6.72,\"90\":7.32,\"180\":9.67,\"360\":10.07}",
+  "lido": "2026-12-24"
  },
  "bch-cm": {
   "falhas": 0,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "marca": {
+   "molde": "comuns% mn valor anual# dias # dias # dias # dias # dias#% #% #% #% #% iac #%nota (#) e (#)% mn valor anualn/a n/a n/a n/a n/a n/alegenda:mn",
+   "nums": [
+    30,
+    60,
+    90,
+    180,
+    360,
+    5.04,
+    5.72,
+    6.32,
+    8.67,
+    9.07,
+    10,
+    1,
+    2
+   ]
+  },
+  "tx": "{\"30\":5.04,\"60\":5.72,\"90\":6.32,\"180\":8.67,\"360\":9.07}",
+  "lido": "2026-12-24"
  },
  "bca-dp": {
   "tx": "{\"15\":1,\"30\":2,\"60\":3,\"90\":5,\"180\":6,\"360\":8}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "impostooutras condiçõesdias# # # #akz (kwanzas) #% #% #% #% #% #% - iac #% -eur (euros) - #% #% #% #% #% #%",
+   "nums": [
+    15,
+    30,
+    60,
+    90180360720,
+    1,
+    2,
+    3,
+    5,
+    6,
+    8,
+    10,
+    0.5,
+    0.65,
+    0.8,
+    0.95,
+    1.1,
+    1.25
+   ]
+  }
  },
  "val-st": {
   "marca": {
@@ -510,7 +903,35 @@
  },
  "eco-re": {
   "falhas": 0,
-  "motivo": "o site recusou a leitura: 403"
+  "marca": {
+   "molde": "crescentedepósito rendimento imediato - novos recursos#% #%depósito rendimento imediato - recursos existentes#% #%depósito rendimento net#% #% #% #% #%depósito net corporate tesouraria#% #% #% #% #%#% #% #% #% #%depósito exclusivo#% #%#%legenda: tanb taxa anual nominal bruta mn moeda nacional (kwanza)iac",
+   "nums": [
+    7.5,
+    10.5,
+    6,
+    8.25,
+    2.25,
+    3,
+    5.25,
+    7.5,
+    9,
+    2.25,
+    3,
+    5.25,
+    7.5,
+    9,
+    3.38,
+    3.75,
+    6,
+    8.25,
+    9.75,
+    8.25,
+    9.75,
+    11.25
+   ]
+  },
+  "tx": "{\"30\":5.25,\"90\":7.5,\"180\":9,\"270\":10.5,\"365\":11.25}",
+  "lido": "2026-12-24"
  },
  "eco-nt": {
   "marca": {
@@ -529,7 +950,8 @@
   },
   "tx": "{\"7\":2.25,\"15\":3,\"30\":5.25,\"90\":7.5,\"180\":9,\"270\":10.5,\"365\":10.5}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 1,
+  "motivo": "o site recusou a leitura: 403"
  },
  "eco-ex": {
   "marca": {
@@ -570,21 +992,82 @@
  "acc-pi": {
   "tx": "{\"90\":{\"esc\":[[250000,10.5],[100000000,11]]},\"180\":{\"esc\":[[250000,11],[100000000,12]]}}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "montantemininomontantemáximo# dias # diasa # # #% #%b # n/a #% #%#. tanl juros líquidos, apurados após dedução do imposto",
+   "nums": [
+    90,
+    180,
+    250000,
+    99000000,
+    10.5,
+    11,
+    100000000,
+    11,
+    12,
+    11.2
+   ]
+  }
  },
  "acc-dp": {
-  "tx": "{\"30\":2.5,\"90\":4,\"180\":5,\"365\":6}",
+  "tx": "{\"30\":4,\"60\":5,\"90\":5.5,\"120\":6,\"180\":9,\"365\":11}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "# acresceimpostooutrascondiçõe sdepósito a prazo access- # %# %# %# %#% % - # % - - iac #% nota (#)(#)(#)depósito a prazo online- # %#",
+   "nums": [
+    90120180270365460000,
+    4,
+    5,
+    5.5,
+    6,
+    9,
+    11,
+    10,
+    3,
+    4,
+    6,
+    2.75,
+    4.25
+   ]
+  }
  },
  "acc-pc": {
   "falhas": 0,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "marca": {
+   "molde": "trimestre#otrimestre#otrimestre#otrimestre#otrimestre#otrimestre#otrimestre#% #% #% #% #% #%taxa anual nominal bruta: #%#. tanl#otrimestre#otrimestre#otrimestre#otrimestre#otrimestre#otrimestre#%",
+   "nums": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    6,
+    7.25,
+    8.75,
+    10.5,
+    12.5,
+    15,
+    10,
+    11.2,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    5.4
+   ]
+  },
+  "tx": "{\"548\":{\"esc\":[[100000,[6,7.25,8.75,10.5,12.5,15]]],\"max\":100000000}}",
+  "lido": "2026-12-24"
  },
  "chi-dp": {
-  "falhas": 0,
+  "falhas": 1,
   "tx": "{\"30\":2.3,\"60\":2.35,\"90\":2.8,\"180\":3.1,\"360\":3.9}",
-  "lido": "2026-12-24"
+  "lido": "2026-12-24",
+  "motivo": "as taxas estão na fonte, mas não juntas"
  },
  "bcs-go": {
   "marca": {
@@ -690,7 +1173,28 @@
  "bir-mc": {
   "tx": "{\"365\":[10.5,11.5,12.5,20]}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "mobilização antecipada #. renovação #. constituição do depósito#% #%página # de #belas business park, edf. bengo, piso # produto destinado a clientes particulares e empresas. data de subscrição do produto. a mobilização do depósito a prazo antes do seu vencimento implica a penalização total dos juros relativos ao montante resgatado, correspondentes ao trimestre em que ocorre a mobilização.ficha técnica informativa do produto financeiro (fti) dp mais confiançabanco birkwanza kz # #o trimestre#% #% # tael#o trimestre #o trimestre #o trimestre n.a. # tanl",
+   "nums": [
+    6,
+    8,
+    10.5,
+    12.5,
+    1,
+    2,
+    7,
+    50000000,
+    1,
+    11.5,
+    20,
+    11.3,
+    2,
+    3,
+    4,
+    11.2
+   ]
+  }
  },
  "bir-rm": {
   "marca": {
@@ -709,7 +1213,20 @@
  "bai-n7": {
   "tx": "{\"7\":2.5}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "juro # tanb dias acresce imposto outras condições#dp net # # #% iac – #% nota (#) e (#)outras despesas associadasn/alegenda:",
+   "nums": [
+    1,
+    7,
+    7,
+    2,
+    2.5,
+    10,
+    1,
+    2
+   ]
+  }
  },
  "bfa-10": {
   "marca": {
@@ -737,15 +1254,97 @@
  },
  "std-vt": {
   "falhas": 0,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "marca": {
+   "molde": "#%nota (#) nota (#) nota (#)depósito a prazo vantagem - - - - - - #% até #% iac #%nota (#) nota (#) nota (#)depósito a prazo risca",
+   "nums": [
+    10,
+    1,
+    2,
+    5,
+    2,
+    3,
+    10,
+    1,
+    2,
+    5
+   ]
+  },
+  "tx": "{\"365\":2}",
+  "lido": "2026-12-24"
  },
  "std-ve": {
   "falhas": 0,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "marca": {
+   "molde": "#%nota (#) nota (#) nota (#)depósito a prazo vantagem - - - - - #% até #% iac #%nota (#) nota (#) nota (#)outras despesas associadasacresce",
+   "nums": [
+    10,
+    1,
+    2,
+    4,
+    3,
+    4,
+    10,
+    1,
+    2,
+    4
+   ]
+  },
+  "tx": "{\"365\":3}",
+  "lido": "2026-12-24"
  },
  "bir-pr": {
   "tx": "{\"30\":{\"esc\":[[500000,5.5],[25000001,6],[50000001,6.5],[150000001,7]],\"max\":500000000},\"90\":{\"esc\":[[500000,6],[25000001,6.5],[50000001,7.5],[150000001,8]],\"max\":500000000},\"180\":{\"esc\":[[500000,7.5],[25000001,8],[50000001,8.5],[150000001,9]],\"max\":500000000},\"365\":{\"esc\":[[500000,8],[25000001,8.5],[50000001,9],[150000001,10.75]],\"max\":500000000}}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "#. renovação#. constituição do depósito# ‐ # #% #% #%# ‐ # #% #% #%# ‐ # #% #% #%# ‐ #página # de #belas business park, edf. bengo, piso #produto destinado a clientes particulares e empresa. exclusivo para novos recursos.a data de início do depósito a prazo será fixada no prazo máximo de dois dias úteisapós a assinatura do contrato de subscrição.mobilização total ou parcial permitida. até #% do prazo do dp꞉ penalização total dos juros. mobilização acima de #% do prazo do dp꞉ penalização #% do valor dosjuros.ficha técnica informativa do produto financeiro (fti) dp premiumbanco birkwanzakz #montantes # mês # meses # meses#% #% #%# meses > # negociável #% #% #% #%fpdpp_#_v.# # tanlpágina # de #fpdpp_#_v.#",
+   "nums": [
+    6,
+    8,
+    500000,
+    25000000,
+    5.5,
+    7.5,
+    8,
+    25000001,
+    50000000,
+    6,
+    8,
+    8.5,
+    50000001,
+    150000000,
+    6.5,
+    8.5,
+    9,
+    150000001,
+    500000000,
+    1,
+    2,
+    7,
+    50,
+    50,
+    50,
+    500000,
+    1,
+    6,
+    12,
+    6,
+    6.5,
+    7.5,
+    3,
+    500000000,
+    7,
+    9,
+    10.75,
+    8,
+    1,
+    3,
+    11.2,
+    2,
+    2,
+    1,
+    3500
+   ]
+  }
  }
 }
