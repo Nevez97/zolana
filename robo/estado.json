@@ -35,7 +35,7 @@
   "falhas": 0
  },
  "bai-rc": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bai-di": {
@@ -236,11 +236,11 @@
   "falhas": 0
  },
  "bic-ck": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "kev-ik": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "bci-mv": {
@@ -291,11 +291,11 @@
   "falhas": 0
  },
  "std-dp": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "std-vc": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "sol-av": {
@@ -344,47 +344,47 @@
   "falhas": 0
  },
  "bic-ma": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "bic-po": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "bic-cm": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "bpc-dp": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "cxa-fa": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-ka": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-cd": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-pf": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-es": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-rm": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-rc": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "yet-mn": {
@@ -483,11 +483,11 @@
   "falhas": 0
  },
  "yet-ms": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "yet-nt": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bni-20": {
@@ -565,8 +565,7 @@
   },
   "tx": "{\"90\":{\"esc\":[[5000000,10.4],[50000000,11.2]]},\"180\":{\"esc\":[[5000000,12],[50000000,12.8]]}}",
   "lido": "2026-12-24",
-  "falhas": 1,
-  "motivo": "mudou um número que não é taxa: 5000000 para 49000000"
+  "falhas": 0
  },
  "bni-rj": {
   "marca": {
@@ -579,8 +578,7 @@
   },
   "tx": "{\"180\":11.2}",
   "lido": "2026-12-24",
-  "falhas": 1,
-  "motivo": "mudou um número que não é taxa: 180 para 11.2"
+  "falhas": 0
  },
  "bni-km": {
   "marca": {
@@ -593,11 +591,10 @@
   },
   "tx": "{\"365\":{\"esc\":[[500000,10.9]],\"max\":100000000}}",
   "lido": "2026-12-24",
-  "falhas": 1,
-  "motivo": "mudou um número que não é taxa: 365 para 10.9"
+  "falhas": 0
  },
  "bni-nt": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bni-mn": {
@@ -742,15 +739,14 @@
   },
   "tx": "{\"30\":{\"esc\":[[100000,7.22],[5000001,7.62],[50000001,8.02],[100000001,8.42]]},\"60\":{\"esc\":[[100000,7.34],[5000001,7.74],[50000001,8.14],[100000001,8.54]]},\"90\":{\"esc\":[[100000,7.46],[5000001,7.86],[50000001,8.26],[100000001,8.66]]},\"180\":{\"esc\":[[100000,7.58],[5000001,7.98],[50000001,8.38],[100000001,8.78]]},\"360\":{\"esc\":[[100000,7.7],[5000001,8.1],[50000001,8.5],[100000001,8.9]]}}",
   "lido": "2026-12-24",
-  "falhas": 1,
-  "motivo": "mudou um número que não é taxa: 90180360 para 100000"
+  "falhas": 0
  },
  "bch-sm": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bch-cm": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bca-dp": {
@@ -866,7 +862,7 @@
   "falhas": 0
  },
  "eco-re": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "eco-nt": {
@@ -970,7 +966,7 @@
   "falhas": 0
  },
  "acc-pc": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "chi-dp": {
@@ -1174,7 +1170,7 @@
   },
   "tx": "{\"30\":{\"esc\":[[500000,5.5],[25000001,6],[50000001,6.5],[150000001,7]],\"max\":500000000},\"90\":{\"esc\":[[500000,6],[25000001,6.5],[50000001,7.5],[150000001,8]],\"max\":500000000},\"180\":{\"esc\":[[500000,7.5],[25000001,8],[50000001,8.5],[150000001,9]],\"max\":500000000},\"365\":{\"esc\":[[500000,8],[25000001,8.5],[50000001,9],[150000001,10.75]],\"max\":500000000}}",
   "lido": "2026-12-24",
-  "falhas": 1,
+  "falhas": 2,
   "motivo": "mudou um número que não é taxa: 3 para 3500"
  },
  "bir-rm": {
@@ -1190,5 +1186,55 @@
   "tx": "{\"365\":6.5}",
   "lido": "2026-12-24",
   "falhas": 0
+ },
+ "bai-n7": {
+  "marca": {
+   "molde": "juro # tanb dias acresce imposto outras condições # dp net # # #% iac – #% nota (#) e (#) outras despesas associadas n/a legenda:",
+   "nums": [
+    1,
+    7,
+    7,
+    2,
+    2.5,
+    10,
+    1,
+    2
+   ]
+  },
+  "tx": "{\"7\":2.5}",
+  "lido": "2026-12-24",
+  "falhas": 0
+ },
+ "bfa-10": {
+  "marca": {
+   "molde": "solicite a constituição da aplicação dp bfa #%. taxa de juro #% ao ano, revisível no momento da renovação de acordo com as",
+   "nums": [
+    10,
+    10
+   ]
+  },
+  "tx": "{\"180\":10,\"365\":10}",
+  "lido": "2026-12-24",
+  "falhas": 0
+ },
+ "bfa-13": {
+  "marca": {
+   "molde": "aplicação sem risco sem custos de manutenção investimento o dp bfa #% é um produto de investimento em kwanzas a # dias com uma",
+   "nums": [
+    13,
+    540
+   ]
+  },
+  "tx": "{\"540\":13}",
+  "lido": "2026-12-24",
+  "falhas": 0
+ },
+ "std-vt": {
+  "falhas": 1,
+  "motivo": "as taxas guardadas não aparecem na fonte"
+ },
+ "std-ve": {
+  "falhas": 1,
+  "motivo": "as taxas guardadas não aparecem na fonte"
  }
 }
