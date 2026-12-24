@@ -91,7 +91,10 @@ function entrada(av=''){
   $('e-av').textContent=av;
   $('e-f').innerHTML=E.forn.map(f=>`<a class="k-en" href="/conta/entrar/${f}">${logo[f]}<span>Entrar com ${FORN[f][0]}</span></a>`).join('');
 }
-function topo(){const c=$('conta'),e=E.conta?.email;c.pathname=e?'/carteira/':'/entrar/';c.classList.toggle('on',!!e);c.textContent=e?[...e][0].toUpperCase():'Entrar';if(e){c.title=e;c.setAttribute('aria-label',`A tua conta, ${e}`)}else{c.removeAttribute('title');c.removeAttribute('aria-label')}}
+function topo(){const c=$('conta'),e=E.conta?.email;c.pathname=e?'/carteira/':'/entrar/';c.classList.toggle('on',!!e);c.textContent=e?[...e][0].toUpperCase():'Entrar';
+  // A letra fica até a fotografia carregar, e continua se não houver
+  if(e&&E.conta.foto){const f=new Image();f.alt='';f.onload=()=>{if(E.conta?.email===e)c.replaceChildren(f)};f.src='/conta/foto'}
+  if(e){c.title=e;c.setAttribute('aria-label',`A tua conta, ${e}`)}else{c.removeAttribute('title');c.removeAttribute('aria-label')}}
 const porta=av=>{E.ecra='entrar';E.aviso='';if($('k-d').open)$('k-d').close();desenha();topo();entrada(av);ir('/entrar/')};
 $('e-sem').addEventListener('click',()=>{try{sessionStorage.setItem('zolana-sem','1');sessionStorage.removeItem('zolana-pre')}catch{}pre=null;history.replaceState(null,'','/');ir('/')});
 function desenha(foco){

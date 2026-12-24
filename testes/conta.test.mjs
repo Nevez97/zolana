@@ -27,3 +27,10 @@ test('o conteúdo de uma conta não abre noutra, nem com outra chave, nem altera
   const L=e.DB.q.prepare('SELECT * FROM carteiras').all();assert.notEqual(L[0].conteudo,L[1].conteudo);assert.equal(await le(a.c),200);e.CARTEIRA_CHAVE='x'.repeat(40);assert.equal(await le(a.c),500);e.CARTEIRA_CHAVE='k'.repeat(40);
   e.DB.q.prepare('UPDATE carteiras SET conteudo=? WHERE conta=?').run(L[0].conteudo,L[1].conta);const r=[await le(a.c),await le(b.c)].sort();assert.deepEqual(r,[200,500])});
 test('sem chave de encriptação, ou curta, não há login',async()=>{for(const k of[undefined,'curta'])assert.deepEqual((await(await pede({...env(),CARTEIRA_CHAVE:k},'/conta/eu')).json()).fornecedores,[])});
+test('fotografia: só do Google, sem ficar na base de dados, e a letra quando não há',async()=>{
+  const e=env(),url='https://lh3.googleusercontent.com/a/xyz=s96-c',a=await entra(e,'google',{picture:url}),eu=c=>pede(e,'/conta/eu',{c}).then(r=>r.json()),real=globalThis.fetch;assert.equal((await eu(a.c)).conta.foto,true);assert.match(a.u.searchParams.get('scope'),/profile/);
+  assert.ok(!JSON.stringify(e.DB.q.prepare('SELECT * FROM sessoes').all()).includes('googleusercontent'));let pedido;
+  const com=async(tipo,status=200)=>{globalThis.fetch=async u=>{pedido=u;return new Response('x',{status,headers:{'Content-Type':tipo}})};try{return(await pede(e,'/conta/foto',{c:a.c})).status}finally{globalThis.fetch=real}};
+  assert.equal(await com('image/jpeg'),200);assert.equal(pedido,url);assert.equal(await com('text/html'),404);assert.equal(await com('image/jpeg',302),404);assert.equal((await pede(e,'/conta/foto')).status,401);
+  for(const picture of[undefined,'https://mau.test/a.jpg','http://lh3.googleusercontent.com/a','https://googleusercontent.com.mau.test/a']){const b=await entra(e,'google',{picture});assert.equal((await eu(b.c)).conta.foto,false);assert.equal((await pede(e,'/conta/foto',{c:b.c})).status,404)}
+});

@@ -3,8 +3,8 @@
 // Cada conta tem a sua chave, derivada do segredo CARTEIRA_CHAVE. Quem só tiver a base de dados não consegue ler nada;
 // quem gere a conta da Cloudflare tem o segredo. Se o segredo se perder ou mudar, as Carteiras guardadas deixam de abrir.
 const FORNECEDORES={
-  google:{chave:'GOOGLE',autoriza:'https://accounts.google.com/o/oauth2/v2/auth',troca:'https://oauth2.googleapis.com/token',emissor:c=>['https://accounts.google.com','accounts.google.com'].includes(c.iss)},
-  microsoft:{chave:'MICROSOFT',autoriza:'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',troca:'https://login.microsoftonline.com/common/oauth2/v2.0/token',emissor:c=>/^[0-9a-f-]{36}$/.test(c.tid||'')&&c.iss===`https://login.microsoftonline.com/${c.tid}/v2.0`}
+  google:{chave:'GOOGLE',ambito:'openid email profile',autoriza:'https://accounts.google.com/o/oauth2/v2/auth',troca:'https://oauth2.googleapis.com/token',emissor:c=>['https://accounts.google.com','accounts.google.com'].includes(c.iss)},
+  microsoft:{chave:'MICROSOFT',ambito:'openid email',autoriza:'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',troca:'https://login.microsoftonline.com/common/oauth2/v2.0/token',emissor:c=>/^[0-9a-f-]{36}$/.test(c.tid||'')&&c.iss===`https://login.microsoftonline.com/${c.tid}/v2.0`}
 };
 const SESSAO='__Host-zolana',ENTRADA='__Host-zolana-entrada',DIAS=14,MAX=400_000;
 const TABELAS=[
@@ -26,19 +26,26 @@ const bolos=r=>Object.fromEntries((r.headers.get('Cookie')||'').split(/;\s*/).fi
 const volta=(para,...cs)=>{const h=new Headers({...CAB,Location:para});for(const c of cs)h.append('Set-Cookie',c);return new Response(null,{status:302,headers:h})};
 const ligados=env=>env.DB&&env.CARTEIRA_CHAVE?.length>=32?Object.keys(FORNECEDORES).filter(f=>env[FORNECEDORES[f].chave+'_ID']&&env[FORNECEDORES[f].chave+'_SEGREDO']):[];
 
+// O endereço da fotografia fica só no cookie. Aceita apenas o serviço de imagens do Google
+const fotoDe=t=>{try{const u=new URL(t);return u.protocol==='https:'&&!u.port&&u.hostname.endsWith('.googleusercontent.com')&&t.length<=600?u.href:''}catch{return''}};
+// A fotografia passa por aqui para o navegador não contactar o Google em cada visita
+async function foto(s){
+  const r=s.foto&&await fetch(s.foto,{redirect:'manual'}).catch(()=>null),tipo=r&&r.headers.get('Content-Type')||'';
+  if(!r||r.status!==200||!/^image\/(jpeg|png|webp|gif)$/.test(tipo))return json({erro:'foto'},404);
+  return new Response(r.body,{headers:{...CAB,'Content-Type':tipo,'Cache-Control':'private, max-age=86400'}});
+}
 async function sessao(req,env){
-  const [t,e]=(bolos(req)[SESSAO]||'').split('.');
+  const [t,e,f]=(bolos(req)[SESSAO]||'').split('.'),le=x=>{try{return new TextDecoder().decode(deB64(x||''))}catch{return''}};
   if(!t||!env.DB)return null;
   const s=await env.DB.prepare('SELECT conta FROM sessoes WHERE resumo=? AND expira>?').bind(await resumo(t),agora()).first();
   if(!s)return null;
-  let email='';try{email=new TextDecoder().decode(deB64(e||''))}catch{}
-  return{conta:s.conta,email,token:t};
+  return{conta:s.conta,email:le(e),foto:fotoDe(le(f)),token:t};
 }
 // Entrar: código de autorização com PKCE, state e nonce
 async function entrar(f,url,env){
   const F=FORNECEDORES[f],estado=acaso(),nonce=acaso(),prova=acaso();
   const u=new URL(F.autoriza);
-  for(const [k,v] of Object.entries({client_id:env[F.chave+'_ID'],redirect_uri:`${url.origin}/conta/volta/${f}`,response_type:'code',response_mode:'query',scope:'openid email',state:estado,nonce,code_challenge:await resumo(prova),code_challenge_method:'S256',prompt:'select_account'}))u.searchParams.set(k,v);
+  for(const [k,v] of Object.entries({client_id:env[F.chave+'_ID'],redirect_uri:`${url.origin}/conta/volta/${f}`,response_type:'code',response_mode:'query',scope:F.ambito,state:estado,nonce,code_challenge:await resumo(prova),code_challenge_method:'S256',prompt:'select_account'}))u.searchParams.set(k,v);
   return volta(u.href,bolo(ENTRADA,[f,estado,nonce,prova].join('.'),600));
 }
 async function regressar(f,url,req,env){
@@ -52,13 +59,13 @@ async function regressar(f,url,req,env){
   // O id_token chega directamente do fornecedor por HTTPS, o que dispensa verificar a assinatura (OpenID Connect Core, 3.1.3.7)
   let c;try{c=JSON.parse(new TextDecoder().decode(deB64((await r.json()).id_token.split('.')[1])))}catch{return falha('falhou')}
   if(!F.emissor(c)||c.aud!==id||!(c.exp>agora())||c.nonce!==nonce||!c.sub){console.error('id_token recusado',f);return falha('falhou')}
-  const conta=await resumo(`${f}:${c.sub}`),t=acaso(),email=String(c.email||c.preferred_username||'').slice(0,200);
+  const conta=await resumo(`${f}:${c.sub}`),t=acaso(),email=String(c.email||c.preferred_username||'').slice(0,200),cod=x=>b64(new TextEncoder().encode(x));
   await env.DB.batch([
     ...TABELAS.map(s=>env.DB.prepare(s)),
     env.DB.prepare('DELETE FROM sessoes WHERE expira<=?').bind(agora()),
     env.DB.prepare('INSERT INTO sessoes (resumo,conta,expira) VALUES (?,?,?)').bind(await resumo(t),conta,agora()+DIAS*86400)
   ]);
-  return volta('/',bolo(ENTRADA,'',0),bolo(SESSAO,`${t}.${b64(new TextEncoder().encode(email))}`,DIAS*86400),marca(DIAS*86400));
+  return volta('/',bolo(ENTRADA,'',0),bolo(SESSAO,`${t}.${cod(email)}.${cod(fotoDe(c.picture))}`,DIAS*86400),marca(DIAS*86400));
 }
 // Encriptação AES-256-GCM. A conta entra na chave e como dado autenticado: o conteúdo de uma conta não abre noutra
 const T=new TextEncoder();
@@ -98,8 +105,9 @@ async function responder(req,env){
   if(e&&m==='GET')return !L.includes(e[2])?volta('/entrar/#entrada=falhou'):e[1]==='entrar'?entrar(e[2],url,env):regressar(e[2],url,req,env);
   if(m!=='GET'&&req.headers.get('Origin')!==url.origin)return json({erro:'origem'},403);
   const s=await sessao(req,env).catch(x=>{if(/no such table/.test(x.message))return null;throw x});
-  if(p==='/conta/eu'&&m==='GET')return json({fornecedores:L,conta:s&&{email:s.email}});
+  if(p==='/conta/eu'&&m==='GET')return json({fornecedores:L,conta:s&&{email:s.email,foto:!!s.foto}});
   if(!s)return json({erro:'sessao'},401);
+  if(p==='/conta/foto'&&m==='GET')return foto(s);
   if(p==='/conta/carteira'&&m==='GET'){const c=await env.DB.prepare('SELECT versao,conteudo FROM carteiras WHERE conta=?').bind(s.conta).first();return json(c?{versao:c.versao,dados:await desencripta(env,s.conta,c.conteudo)}:{versao:0,dados:{deps:[]}})}
   if(p==='/conta/carteira'&&m==='PUT')return guardar(req,env,s);
   if(p==='/conta/sair'&&m==='POST'){await env.DB.prepare('DELETE FROM sessoes WHERE resumo=?').bind(await resumo(s.token)).run();return fecha()}
