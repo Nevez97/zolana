@@ -13,6 +13,10 @@ test('mudança de prazo ou de mínimo fica para rever',()=>assert.equal(comparar
 test('página redesenhada fica para rever',()=>assert.equal(comparar('Taxa nova. Fale connosco.',base(),tx).estado,'rever'));
 test('a mesma taxa em dois prazos, com mudança só num, fica para rever',()=>{const t={90:10,180:10},p=(a,b)=>`Taxa 90 dias ${a}% 180 dias ${b}% fim`,m=comparar(p('10','10'),null,t).marca;assert.equal(comparar(p('10','9'),m,t).estado,'rever');assert.deepEqual(comparar(p('9','9'),m,t).tx,{90:9,180:9})});
 test('um número no menu não prova uma taxa',()=>assert.equal(marca('DP Especial DP BFA 10% Plano de Poupança Seguros e muito mais',[10]),null));
+test('comissões, cartões, indexantes e nomes de produtos não provam uma taxa',()=>{
+  for(const t of ['taxas e impostos. comissão para levantamentos no balcão 3% - 14% IVA','acresce imposto. cartão de crédito multicaixa 3% a.m.','taxa luibor menos 3%','taxa de juro. Menu: DP Especial DP BFA 3% DP Digital'])assert.equal(marca(t,[3]),null,t);
+  assert.ok(marca('comissão de 5% no cartão. '+'x '.repeat(60)+'DP Net 7 dias, taxa TANB 3%',[3]));
+});
 test('escalões e taxas por período',()=>assert.deepEqual(taxasDe({90:{esc:[[1,8],[2,[9,10]]]},180:[9,11]}),[8,9,10,11]));
 test('robots.txt',()=>{assert.equal(permitido('User-agent: *\nDisallow: /media/a.pdf','/pt/'),true);assert.equal(permitido('User-agent: *\nDisallow: /media/','/media/a.pdf'),false);assert.equal(permitido('User-agent: *\nDisallow: /\nAllow: /pt/','/pt/x'),true);assert.equal(permitido('User-agent: outro\nDisallow: /','/pt/'),true)});
 

@@ -54,25 +54,6 @@
   "lido": "2026-12-24",
   "falhas": 0
  },
- "bai-n7": {
-  "marca": {
-   "molde": "acresce imposto outras condições cartão de crédito m ulticaixa #% a.m. #% # is – #% nota (#), (#) e (#) #% # outras",
-   "nums": [
-    2.5,
-    19.9,
-    2,
-    0.2,
-    1,
-    2,
-    3,
-    9.34,
-    3
-   ]
-  },
-  "tx": "{\"7\":2.5}",
-  "lido": "2026-12-24",
-  "falhas": 0
- },
  "atl-dp": {
   "marca": {
    "molde": "dias # dias # dias # dias pagamento de juros kz # #% #% #% #% #% maturidade moeda montante # dias # dias # dias # dias",
@@ -185,19 +166,6 @@
   "lido": "2026-12-24",
   "falhas": 0
  },
- "bfa-10": {
-  "marca": {
-   "molde": "juros trimestrais conta kandengue bfa dp especial # dp bfa #% dp bfa #% dp digital bfa plano de poupança soluções de investimento/poupança",
-   "nums": [
-    33,
-    10,
-    13
-   ]
-  },
-  "tx": "{\"180\":10,\"365\":10}",
-  "lido": "2026-12-24",
-  "falhas": 0
- },
  "bfa-33": {
   "marca": {
    "molde": "# dias taxa de juro crescente taxa média: #% a.a. - #o mês: #% - #o mês: #% - #o mês: #% - #o mês: #% - #o mês: #% - #o mês: #% pagamento de juros os juros são pagos mensalmente na conta",
@@ -267,19 +235,6 @@
   "lido": "2026-12-24",
   "falhas": 0
  },
- "bfa-13": {
-  "marca": {
-   "molde": "impostos protocolos dp bfa #% empresas investimento dp bfa #% o # vai dar sorte entre em contacto taxa atractiva aplicação",
-   "nums": [
-    13,
-    13,
-    13
-   ]
-  },
-  "tx": "{\"540\":13}",
-  "lido": "2026-12-24",
-  "falhas": 0
- },
  "bic-ck": {
   "falhas": 1,
   "motivo": "o site recusou a leitura: 403"
@@ -342,33 +297,6 @@
  "std-vc": {
   "falhas": 1,
   "motivo": "as taxas guardadas não aparecem na fonte"
- },
- "std-vt": {
-  "marca": {
-   "molde": "(#) nota (#) depósito a prazo simplificado - taxa luibor menos #% - taxa luibor menos #% taxa luibor menos #% taxa luibor menos",
-   "nums": [
-    2,
-    5,
-    2,
-    2,
-    2
-   ]
-  },
-  "tx": "{\"365\":2}",
-  "lido": "2026-12-24",
-  "falhas": 0
- },
- "std-ve": {
-  "marca": {
-   "molde": "levantamentos no balcão em me comissão para levantamentos no balcão #% - - #% iva - taxas de juro tanb acresce imposto outras condições",
-   "nums": [
-    3,
-    14
-   ]
-  },
-  "tx": "{\"365\":3}",
-  "lido": "2026-12-24",
-  "falhas": 0
  },
  "sol-av": {
   "marca": {

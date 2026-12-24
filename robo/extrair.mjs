@@ -33,6 +33,8 @@ export const taxasDe=tx=>[...new Set(Object.values(tx).flatMap(t=>typeof t==='nu
 // O menor trecho do texto que contém todas as taxas, com margem para dar contexto. Tem de estar perto de
 // uma palavra como "taxa" ou "TANB": um "DP BFA 10%" num menu não serve de prova.
 const PISTA=/tax|tan\b|tanb|juro|remunera/i;
+// Percentagens que não são a taxa do depósito: comissões, cartões, indexantes, ou o nome do produto num menu
+const ALHEIO=/luibor|comiss|cart[ãa]o|\bdp [\p{L} ]{0,20}$/iu;
 export function trecho(texto,taxas,margem=60){
   const t=limpar(texto),limite=soPct=>Math.min(LIMITE,(soPct?400:100)+(soPct?150:60)*taxas.length);
   for(const soPct of[true,false]){
@@ -44,7 +46,7 @@ export function trecho(texto,taxas,margem=60){
         const c=conta.get(n[e].v)-1;c?conta.set(n[e].v,c):conta.delete(n[e].v);e++;
       }
     }
-    const m=achados.filter(x=>x.b-x.a<=limite(soPct)&&PISTA.test(t.slice(Math.max(0,x.a-220),x.b+60))).sort((x,y)=>(x.b-x.a)-(y.b-y.a))[0];
+    const m=achados.filter(x=>x.b-x.a<=limite(soPct)&&PISTA.test(t.slice(Math.max(0,x.a-220),x.b+60))&&(taxas.length>1||!ALHEIO.test(t.slice(Math.max(0,x.a-90),x.a))&&!/^\s*%?\s*a\.\s?m\./.test(t.slice(x.b,x.b+8)))).sort((x,y)=>(x.b-x.a)-(y.b-y.a))[0];
     if(m)return corta(t,m.a,m.b,margem);
   }
   return null;
