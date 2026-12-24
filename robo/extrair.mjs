@@ -61,15 +61,17 @@ export function trecho(texto,taxas,dias=[],margem=60){
 }
 // Alarga até ao espaço mais próximo, sem partir números nem palavras
 function corta(t,a,b,mg){
-  a=Math.max(0,a-mg);b=Math.min(t.length,b+mg);
-  const n=numeros(t).find(x=>x.i<a&&x.f>a);if(n)a=n.i;const u=numeros(t).find(x=>x.i<b&&x.f>b);if(u)b=u.f;
+  a=Math.max(0,a-mg);b=Math.min(t.length,b+mg);const N=numeros(t);
   while(a>0&&/\S/.test(t[a-1]))a--;while(b<t.length&&/\S/.test(t[b]))b++;
-  return t.slice(a,b);
+  const n=N.find(x=>x.i<a&&x.f>a);if(n)a=n.i;const u=N.find(x=>x.i<b&&x.f>b);if(u)b=u.f;
+  return {t,a,b,nums:N.filter(x=>x.i>=a&&x.f<=b)};
 }
+// Os números vêm da leitura do texto inteiro: lidos só no trecho, "3 500" cortado a meio daria outro valor
 export function marca(texto,taxas,dias=[]){
   const s=trecho(texto,taxas,dias);
   if(!s)return null;
-  return {molde:molde(s),nums:numeros(s).map(x=>x.v)};
+  let m='',p=s.a;for(const x of s.nums){m+=s.t.slice(p,x.i)+'#';p=x.f}
+  return {molde:(m+s.t.slice(p,s.b)).toLowerCase(),nums:s.nums.map(x=>x.v)};
 }
 
 // Compara o texto de hoje com a marca guardada

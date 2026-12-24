@@ -19,6 +19,7 @@ test('comissões, cartões, indexantes e nomes de produtos não provam uma taxa'
 });
 test('uma taxa sozinha é aceite com TANB, com "taxa" ou com o prazo ao lado',()=>{for(const t of ['10.1 taxa anual nominal bruta (tanb) 11%','taxa de remuneração fixa e atractiva de 11% - autonomia','tanb dias acresce imposto outras condições 180 dp directo 11% iac'])assert.ok(marca(t,[11],[180]),t)});
 test('um # no texto do banco não desalinha a leitura',()=>{const t={90:8,180:9},p=a=>`Ficha #3 nota # Taxa TANB 90 dias ${a}% 180 dias 9%`,m=comparar(p(8),null,t).marca;assert.equal(comparar(p(8),m,t).estado,'confirmada');assert.equal(comparar(p('8,5'),m,t).tx[90],8.5)});
+test('ler duas vezes o mesmo texto confirma sempre, seja qual for o corte',()=>{const t={90:8,180:9};for(let k=0;k<90;k++){const p='x'.repeat(k%7)+' 25 000 001 500 '+'y '.repeat(k)+'Taxa TANB 90 dias 8% 180 dias 9% '+'z '.repeat(k)+'1 3 500 000 12 000 fim',m=comparar(p,null,t).marca;assert.equal(comparar(p,m,t).estado,'confirmada',k)}});
 test('escalões e taxas por período',()=>assert.deepEqual(taxasDe({90:{esc:[[1,8],[2,[9,10]]]},180:[9,11]}),[8,9,10,11]));
 test('robots.txt',()=>{assert.equal(permitido('User-agent: *\nDisallow: /media/a.pdf','/pt/'),true);assert.equal(permitido('User-agent: *\nDisallow: /media/','/media/a.pdf'),false);assert.equal(permitido('User-agent: *\nDisallow: /\nAllow: /pt/','/pt/x'),true);assert.equal(permitido('User-agent: outro\nDisallow: /','/pt/'),true)});
 
