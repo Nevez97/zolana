@@ -33,7 +33,7 @@
   }
  },
  "bai-rc": {
-  "falhas": 0,
+  "falhas": 1,
   "marca": {
    "molde": "acresceimposto outras condições#rendimento crescente # #% #% #% #% iac – #% nota (#) e (#)outras despesas associadasn/a banco",
    "nums": [
@@ -49,7 +49,8 @@
    ]
   },
   "tx": "{\"365\":[5.5,12.75,13,13.25]}",
-  "lido": "2026-12-24"
+  "lido": "2026-12-24",
+  "motivo": "a página mudou e as taxas antigas já não aparecem"
  },
  "bai-di": {
   "tx": "{\"180\":9}",
@@ -250,11 +251,11 @@
   }
  },
  "bic-ck": {
-  "falhas": 6,
+  "falhas": 7,
   "motivo": "o site recusou a leitura: 403"
  },
  "kev-ik": {
-  "falhas": 6,
+  "falhas": 7,
   "motivo": "o site recusou a leitura: 403"
  },
  "bci-mv": {
@@ -403,15 +404,15 @@
   "falhas": 0
  },
  "bic-ma": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "bic-po": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "bic-cm": {
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "o site recusou a leitura: 403"
  },
  "bpc-dp": {
@@ -434,31 +435,31 @@
   "lido": "2026-12-24"
  },
  "cxa-fa": {
-  "falhas": 6,
+  "falhas": 7,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-ka": {
-  "falhas": 6,
+  "falhas": 7,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-cd": {
-  "falhas": 6,
+  "falhas": 7,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-pf": {
-  "falhas": 6,
+  "falhas": 7,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-es": {
-  "falhas": 6,
+  "falhas": 7,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-rm": {
-  "falhas": 6,
+  "falhas": 7,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-rc": {
-  "falhas": 6,
+  "falhas": 7,
   "motivo": "o site recusou a leitura: 403"
  },
  "yet-mn": {
@@ -509,23 +510,53 @@
  "yet-bv": {
   "tx": "{\"90\":11}",
   "lido": "2026-12-24",
-  "falhas": 2,
-  "motivo": "as taxas estão na fonte, mas não juntas"
+  "falhas": 0,
+  "marca": {
+   "molde": "reforços.depósito a prazo boas-vindas nota (#) (#) (#)min: # kz - - - #% - - - - - - iac #%não é permitida a mobilização antecipada,",
+   "nums": [
+    1,
+    2,
+    3,
+    100000,
+    11,
+    10
+   ]
+  }
  },
  "yet-rm": {
   "tx": "{\"365\":12.5}",
   "lido": "2026-12-24",
-  "falhas": 2,
-  "motivo": "as taxas estão na fonte, mas não juntas"
+  "falhas": 0,
+  "marca": {
+   "molde": "prazo renda mensal nota (#) (#) (#)min:# kz - - - - - - - #% - - iac #%não permite mobilização antecipada. os juros são",
+   "nums": [
+    1,
+    2,
+    3,
+    100000,
+    12.5,
+    10
+   ]
+  }
  },
  "yet-an": {
   "tx": "{\"365\":14}",
   "lido": "2026-12-24",
-  "falhas": 1,
-  "motivo": "as taxas estão na fonte, mas não juntas"
+  "falhas": 0,
+  "marca": {
+   "molde": "a prazo anual nota (#) (#) (#)min # kz - - - - - - - #% - - iac #%permite mobilização antecipada com penalização total",
+   "nums": [
+    1,
+    2,
+    3,
+    1000000,
+    14,
+    10
+   ]
+  }
  },
  "yet-ms": {
-  "falhas": 0,
+  "falhas": 1,
   "marca": {
    "molde": "yetu mais sustentabilidade nota (#) (#) (#)min # kz - - - #% - - #% #% - - iac #%permite mobilização antecipada com penalização total",
    "nums": [
@@ -540,10 +571,11 @@
    ]
   },
   "tx": "{\"90\":12,\"180\":13,\"365\":14}",
-  "lido": "2026-12-24"
+  "lido": "2026-12-24",
+  "motivo": "a página mudou de texto; as taxas antigas ainda lá aparecem"
  },
  "yet-nt": {
-  "falhas": 6,
+  "falhas": 7,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bni-20": {
@@ -737,7 +769,7 @@
  "bni-mn": {
   "tx": "{\"30\":{\"esc\":[[100000,7.22],[5000001,7.62],[50000001,8.02],[100000001,8.42]]},\"60\":{\"esc\":[[100000,7.34],[5000001,7.74],[50000001,8.14],[100000001,8.54]]},\"90\":{\"esc\":[[100000,7.46],[5000001,7.86],[50000001,8.26],[100000001,8.66]]},\"180\":{\"esc\":[[100000,7.58],[5000001,7.98],[50000001,8.38],[100000001,8.78]]},\"360\":{\"esc\":[[100000,7.7],[5000001,8.1],[50000001,8.5],[100000001,8.9]]}}",
   "lido": "2026-12-24",
-  "falhas": 2,
+  "falhas": 3,
   "motivo": "faltam na fonte 1 de 20 taxas: 7,22%"
  },
  "bch-sm": {
@@ -769,7 +801,7 @@
  "bch-cm": {
   "falhas": 0,
   "marca": {
-   "molde": "comuns % mn valor anual # dias # dias # dias # dias # dias #% #% #% #% #% iac #% nota (#) e (#) % mn valor anual n/a n/a n/a n/a n/a",
+   "molde": "comuns% mn valor anual# dias # dias # dias # dias # dias#% #% #% #% #% iac #%nota (#) e (#)% mn valor anualn/a n/a n/a n/a n/a n/alegenda:mn",
    "nums": [
     30,
     60,
@@ -902,14 +934,29 @@
   "falhas": 0
  },
  "eco-re": {
-  "falhas": 0,
+  "falhas": 1,
   "tx": "{\"30\":5.25,\"90\":7.5,\"180\":9,\"270\":10.5,\"365\":11.25}",
-  "lido": "2026-12-24"
+  "lido": "2026-12-24",
+  "motivo": "o site recusou a leitura: 403"
  },
  "eco-nt": {
   "tx": "{\"7\":2.25,\"15\":3,\"30\":5.25,\"90\":7.5,\"180\":9,\"270\":10.5,\"365\":10.5}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "meses # meses # e # meses remuneração (tanb) qualquer montante #% #% #% #% #% #% regime de capitalização sem capitalização de juros montante",
+   "nums": [
+    6,
+    9,
+    12,
+    2.25,
+    3,
+    5.25,
+    7.5,
+    9,
+    10.5
+   ]
+  }
  },
  "eco-ex": {
   "marca": {
@@ -1320,5 +1367,9 @@
     3500
    ]
   }
+ },
+ "cxa-1k": {
+  "falhas": 1,
+  "motivo": "o site recusou a leitura: 403"
  }
 }
