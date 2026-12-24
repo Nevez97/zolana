@@ -112,11 +112,12 @@ for(const id of['cht','q-cht']){const e=$(id),em=x=>{const g=e._g;if(!g)return;c
   e.addEventListener('pointerleave',v=>{if(v.pointerType==='mouse')ler(e,null)});
   e.addEventListener('keydown',v=>{const g=e._g;if(!g)return;const p=Math.max(1,Math.round(g.HH/50)),n=e._d??g.HH,k={ArrowRight:n+p,ArrowUp:n+p,ArrowLeft:n-p,ArrowDown:n-p,PageUp:n+p*5,PageDown:n-p*5,Home:0,End:g.HH}[v.key];if(k==null)return;v.preventDefault();ler(e,Math.min(g.HH,Math.max(0,k)))});
 }
+// Empate: a mesma taxa tal como é mostrada, com duas casas decimais
 function prazos(of){
   const g={};
-  for(const o of of)if(!gr(o))for(const d of Object.keys(o.tx)){const t=taxas(o,+d,S.v,segDe(o));if(!t)continue;const k={92:90,182:180}[d]||+d,m=media(t);if(!g[k]||m>g[k].m)g[k]={m,o,d}}
-  const r=Object.entries(g).sort((a,b)=>a[0]-b[0]),mx=Math.max(...r.map(x=>x[1].m),1);
-  $('prz').innerHTML=r.map(([,x])=>`<div class="pr">${icone(x.o.b)}<b>${x.d} dias</b><strong>${pc(x.m)}</strong><div class="track"><i style="width:${x.m/mx*100}%"></i></div><span class="sm">${x.o.b}, ${x.o.n}</span></div>`).join('')||'<p>Nenhuma oferta para este montante com estes filtros.</p>';
+  for(const o of of)if(!gr(o))for(const d of Object.keys(o.tx)){const t=taxas(o,+d,S.v,segDe(o));if(t)(g[{92:90,182:180}[d]||+d]??=[]).push({m:media(t),o,d:+d})}
+  const r=Object.entries(g).sort((a,b)=>a[0]-b[0]).map(([k,l])=>{const m=Math.max(...l.map(x=>x.m)),e=l.filter(x=>pc(x.m)===pc(m));return{m,d:e.some(x=>x.d===+k)?+k:e[0].d,e:e.sort((a,b)=>a.o.b.localeCompare(b.o.b,'pt')||a.o.n.localeCompare(b.o.n,'pt'))}}),mx=Math.max(...r.map(x=>x.m),1);
+  $('prz').innerHTML=r.map(x=>`<div class="pz"><b>${x.d} dias</b><strong>${pc(x.m)}</strong><div class="track"><i style="width:${x.m/mx*100}%"></i></div>${x.e.length>1?`<p class="sm mut">${x.e.length} depósitos empatados</p>`:''}<ul>${x.e.map(({o,d})=>`<li>${icone(o.b)}<span>${o.b}, ${o.n}${d!==x.d?` a ${d} dias`:''}${[soPara(o),o.novo].filter(Boolean).map(t=>`<span class="sm warn">${t}</span>`).join('')}</span></li>`).join('')}</ul></div>`).join('')||'<p>Nenhuma oferta para este montante com estes filtros.</p>';
 }
 // Simulador de um banco
 let Q={v:1e6,b:'Atlântico',n:12,u:'m',o:'',t:10,s:'p',r:'r'},qs=null;
