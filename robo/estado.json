@@ -250,11 +250,11 @@
   }
  },
  "bic-ck": {
-  "falhas": 5,
+  "falhas": 6,
   "motivo": "o site recusou a leitura: 403"
  },
  "kev-ik": {
-  "falhas": 5,
+  "falhas": 6,
   "motivo": "o site recusou a leitura: 403"
  },
  "bci-mv": {
@@ -403,15 +403,15 @@
   "falhas": 0
  },
  "bic-ma": {
-  "falhas": 1,
+  "falhas": 2,
   "motivo": "o site recusou a leitura: 403"
  },
  "bic-po": {
-  "falhas": 1,
+  "falhas": 2,
   "motivo": "o site recusou a leitura: 403"
  },
  "bic-cm": {
-  "falhas": 1,
+  "falhas": 2,
   "motivo": "o site recusou a leitura: 403"
  },
  "bpc-dp": {
@@ -434,31 +434,31 @@
   "lido": "2026-12-24"
  },
  "cxa-fa": {
-  "falhas": 5,
+  "falhas": 6,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-ka": {
-  "falhas": 5,
+  "falhas": 6,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-cd": {
-  "falhas": 5,
+  "falhas": 6,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-pf": {
-  "falhas": 5,
+  "falhas": 6,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-es": {
-  "falhas": 5,
+  "falhas": 6,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-rm": {
-  "falhas": 5,
+  "falhas": 6,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-rc": {
-  "falhas": 5,
+  "falhas": 6,
   "motivo": "o site recusou a leitura: 403"
  },
  "yet-mn": {
@@ -509,19 +509,20 @@
  "yet-bv": {
   "tx": "{\"90\":11}",
   "lido": "2026-12-24",
-  "falhas": 1,
+  "falhas": 2,
   "motivo": "as taxas estão na fonte, mas não juntas"
  },
  "yet-rm": {
   "tx": "{\"365\":12.5}",
   "lido": "2026-12-24",
-  "falhas": 1,
+  "falhas": 2,
   "motivo": "as taxas estão na fonte, mas não juntas"
  },
  "yet-an": {
   "tx": "{\"365\":14}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 1,
+  "motivo": "as taxas estão na fonte, mas não juntas"
  },
  "yet-ms": {
   "falhas": 0,
@@ -542,7 +543,7 @@
   "lido": "2026-12-24"
  },
  "yet-nt": {
-  "falhas": 5,
+  "falhas": 6,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bni-20": {
@@ -625,13 +626,28 @@
  "bni-rj": {
   "tx": "{\"180\":11.2}",
   "lido": "2026-12-24",
-  "falhas": 0
+  "falhas": 0,
+  "marca": {
+   "molde": "taxas de juro tanb dias acresce imposto outras condições # #% iac – #% déposito a prazo bni maxi multiplica (aoa) déposito",
+   "nums": [
+    180,
+    11.2,
+    10
+   ]
+  }
  },
  "bni-km": {
   "tx": "{\"365\":{\"esc\":[[500000,10.9]],\"max\":100000000}}",
   "lido": "2026-12-24",
-  "falhas": 1,
-  "motivo": "as taxas guardadas não aparecem na fonte"
+  "falhas": 0,
+  "marca": {
+   "molde": "condições % mn valor anual acresce imposto outras condições # #% iac – #% isento - - taxas de juro tanb dias clientes particulares",
+   "nums": [
+    365,
+    10.9,
+    10
+   ]
+  }
  },
  "bni-nt": {
   "falhas": 0,
@@ -721,7 +737,7 @@
  "bni-mn": {
   "tx": "{\"30\":{\"esc\":[[100000,7.22],[5000001,7.62],[50000001,8.02],[100000001,8.42]]},\"60\":{\"esc\":[[100000,7.34],[5000001,7.74],[50000001,8.14],[100000001,8.54]]},\"90\":{\"esc\":[[100000,7.46],[5000001,7.86],[50000001,8.26],[100000001,8.66]]},\"180\":{\"esc\":[[100000,7.58],[5000001,7.98],[50000001,8.38],[100000001,8.78]]},\"360\":{\"esc\":[[100000,7.7],[5000001,8.1],[50000001,8.5],[100000001,8.9]]}}",
   "lido": "2026-12-24",
-  "falhas": 1,
+  "falhas": 2,
   "motivo": "faltam na fonte 1 de 20 taxas: 7,22%"
  },
  "bch-sm": {
@@ -753,7 +769,7 @@
  "bch-cm": {
   "falhas": 0,
   "marca": {
-   "molde": "comuns% mn valor anual# dias # dias # dias # dias # dias#% #% #% #% #% iac #%nota (#) e (#)% mn valor anualn/a n/a n/a n/a n/a n/alegenda:mn",
+   "molde": "comuns % mn valor anual # dias # dias # dias # dias # dias #% #% #% #% #% iac #% nota (#) e (#) % mn valor anual n/a n/a n/a n/a n/a",
    "nums": [
     30,
     60,
@@ -888,7 +904,33 @@
  "eco-re": {
   "falhas": 0,
   "tx": "{\"30\":5.25,\"90\":7.5,\"180\":9,\"270\":10.5,\"365\":11.25}",
-  "lido": "2026-12-24"
+  "lido": "2026-12-24",
+  "marca": {
+   "molde": "recursos existentes#% #%depósito rendimento net#% #% #% #% #%depósito exclusivo#% #%#%depósito flexíveldepósito poupança bankita a crescer#% #%depósito poupança saláriolegenda:tanb taxa anual nominal brutaiac imposto sobre a aplicação de capitaismn moeda nacional (kwanza)data-valordia da semana, de segunda a sexta-feira, exceptuando os feriados nacionais.≥ # #% nota (#)≥ #≥ # #%#.#. depósitos à prazo em moeda nacional - taxa fixa#%≥",
+   "nums": [
+    6,
+    8.25,
+    2.25,
+    3,
+    5.25,
+    7.5,
+    9,
+    8.25,
+    9.75,
+    11.25,
+    16.5,
+    16.5,
+    1000000,
+    9,
+    5,
+    1000000,
+    1000000,
+    10.5,
+    1.2,
+    1,
+    9
+   ]
+  }
  },
  "eco-nt": {
   "marca": {
@@ -907,8 +949,8 @@
   },
   "tx": "{\"7\":2.25,\"15\":3,\"30\":5.25,\"90\":7.5,\"180\":9,\"270\":10.5,\"365\":10.5}",
   "lido": "2026-12-24",
-  "falhas": 1,
-  "motivo": "o site recusou a leitura: 403"
+  "falhas": 2,
+  "motivo": "a página mudou de texto; as taxas antigas ainda lá aparecem"
  },
  "eco-ex": {
   "marca": {
@@ -1021,10 +1063,26 @@
   "lido": "2026-12-24"
  },
  "chi-dp": {
-  "falhas": 1,
+  "falhas": 0,
   "tx": "{\"30\":2.3,\"60\":2.35,\"90\":2.8,\"180\":3.1,\"360\":3.9}",
   "lido": "2026-12-24",
-  "motivo": "as taxas estão na fonte, mas não juntas"
+  "marca": {
+   "molde": "imposto outras condições # # # depósito a prazo boclb# #% #% #% #% #% iac #% nota # : sujeito a iac #% através de retenção na fonte;",
+   "nums": [
+    30,
+    60,
+    90180360,
+    5,
+    2.3,
+    2.35,
+    2.8,
+    3.1,
+    3.9,
+    10,
+    5,
+    10
+   ]
+  }
  },
  "bcs-go": {
   "marca": {
