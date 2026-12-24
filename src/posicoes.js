@@ -1,42 +1,55 @@
 // Contas da Carteira, sem acesso ao ecrã. Usa juro, media, IAC e FGD de motor.js.
 // Depósito guardado: {id, b banco, n nome, cap capital, ts taxas anuais brutas por período, d dias, ini 'AAAA-MM-DD',
-//   ren 'n' não renova | 'c' renova o capital e paga os juros | 't' renova com os juros, lev como em motor.js ou null, fim data em que foi levantado, rec juro líquido recebido nesse último período}
+//   ren 'n' não renova | 'c' renova o capital e paga os juros | 't' renova com os juros, pag como em motor.js, lev como em motor.js ou null,
+//   fim data em que foi levantado, rec juro líquido recebido nesse último período}
 const diaDe=t=>Math.round(Date.parse(t+'T00:00:00Z')/864e5), textoDia=n=>new Date(n*864e5).toISOString().slice(0,10);
+// Depósitos guardados antes de haver pag usam o que o site sabe desse depósito
+const pagDe=p=>p.pag??DPS.find(o=>o.b===p.b&&o.n===p.n)?.pag??'f';
+// Juros pagos durante o prazo já saíram do depósito: só o capital se renova
+const renDe=p=>p.ren==='t'&&pagDe(p)!=='f'?'c':p.ren;
+// Pagamentos de juros líquidos de um período que começa no dia t. O banco pode pagar um ou dois dias antes ou depois
+function pagamentos(p,cap,t){
+  const q=pagDe(p),n=PAGDIAS[q]?Math.max(1,Math.round(p.d/PAGDIAS[q])):1,cedo=q==='i'||q==='mi',ate=i=>juro(cap,p.ts,p.d,p.d*i/n)*(1-IAC);
+  return Array.from({length:n},(_,i)=>({dia:t+Math.round(p.d*(cedo?i:i+1)/n),liq:ate(i+1)-ate(i)}));
+}
 // Períodos do depósito até ao dia `ate`, incluindo o que está a decorrer nesse dia
 function periodos(p,ate){
   const L=[],F=p.fim?diaDe(p.fim):Infinity;let t=diaDe(p.ini),c=p.cap;
   while(t<=ate&&t<F&&L.length<5000){
-    const inteiro=juro(c,p.ts,p.d,p.d)*(1-IAC),v=t+p.d;
-    if(F<v){L.push({ini:t,fim:F,cap:c,liq:p.rec??0,levantado:true});break}
-    L.push({ini:t,fim:v,cap:c,liq:inteiro});
+    const pagos=pagamentos(p,c,t),inteiro=juro(c,p.ts,p.d,p.d)*(1-IAC),v=t+p.d;
+    if(F<v){
+      // Ao levantar, o banco acerta a diferença entre o que já pagou e o total deste período
+      const antes=pagos.filter(g=>g.dia<F),ja=antes.reduce((s,g)=>s+g.liq,0),liq=p.rec??ja;
+      L.push({ini:t,fim:F,cap:c,liq,levantado:true,pagos:[...antes,{dia:F,liq:liq-ja}]});break}
+    L.push({ini:t,fim:v,cap:c,liq:inteiro,pagos});
     if(p.ren==='n'||v===F)break;
-    if(p.ren==='t')c+=inteiro;t=v;
+    if(renDe(p)==='t')c+=inteiro;t=v;
   }
   return L;
 }
-// Quanto se recebe se levantar hoje. certo: false quando o banco não publica a penalização exacta
-function levantarJa(p,k,x){
-  const ac=juro(k.cap,p.ts,p.d,x)*(1-IAC),per=p.d/p.ts.length;
+// Quanto se recebe se levantar hoje, descontando os juros que o banco já pagou. certo: false quando não se sabe a penalização exacta
+function levantarJa(p,k,x,recebido){
+  const n=PAGDIAS[pagDe(p)]?k.pagos.length:p.ts.length,per=p.d/n,J=p.lev===4?x:p.lev===2?Math.floor(x/per)*per:0;
   if(p.lev===0)return{pode:false,valor:0,certo:true};
-  if(p.lev===4)return{pode:true,valor:k.cap+ac,certo:true};
-  if(p.lev===2)return{pode:true,valor:k.cap+juro(k.cap,p.ts,p.d,Math.floor(x/per)*per)*(1-IAC),certo:true};
-  return{pode:true,valor:k.cap,certo:p.lev===1};
+  return{pode:true,valor:k.cap+juro(k.cap,p.ts,p.d,J)*(1-IAC)-recebido,certo:p.lev===4||p.lev===2||p.lev===1&&!recebido};
 }
 function posicao(p,hoje){
   const L=periodos(p,hoje),fechados=L.filter(k=>k.fim<=hoje),k=L.find(k=>k.fim>hoje),ini=diaDe(p.ini);
-  const base={p,fechados,ganho:fechados.reduce((s,k)=>s+k.liq,0),ultimo:fechados.at(-1)};
+  const ganhos=L.flatMap(k=>k.pagos).filter(g=>g.dia<=hoje);
+  const base={p,fechados,ganhos,ganho:ganhos.reduce((s,g)=>s+g.liq,0),ultimo:fechados.at(-1)};
   if(ini>hoje)return{...base,estado:'futuro',cap:p.cap,vence:ini+p.d};
   if(!k)return{...base,estado:p.fim?'levantado':'vencido',vence:base.ultimo.fim};
-  const x=hoje-k.ini;
-  return{...base,estado:'curso',cap:k.cap,ini:k.ini,vence:k.fim,faltam:k.fim-hoje,acumulado:juro(k.cap,p.ts,p.d,x)*(1-IAC),juroFim:k.liq,noFim:k.cap+k.liq,ja:levantarJa(p,k,x)};
+  const x=hoje-k.ini,recebido=k.pagos.filter(g=>g.dia<=hoje).reduce((s,g)=>s+g.liq,0);
+  return{...base,estado:'curso',cap:k.cap,ini:k.ini,vence:k.fim,faltam:k.fim-hoje,// acumulado: já rendeu e ainda não foi pago; noFim: o que falta receber até ao fim, com o capital
+    recebido,prox:k.pagos.find(g=>g.dia>hoje),acumulado:Math.max(0,juro(k.cap,p.ts,p.d,x)*(1-IAC)-recebido),juroFim:k.liq,noFim:k.cap+k.liq-recebido,ja:levantarJa(p,k,x,recebido)};
 }
 function carteira(deps,hoje){
   const P=deps.map(p=>posicao(p,hoje)),curso=P.filter(x=>x.estado==='curso').sort((a,b)=>a.vence-b.vence),soma=(l,f)=>l.reduce((s,x)=>s+f(x),0);
-  const ganhos=P.flatMap(x=>x.fechados.map(k=>({b:x.p.b,dia:k.fim,liq:k.liq}))).filter(g=>g.liq);
+  const ganhos=P.flatMap(x=>x.ganhos.map(g=>({b:x.p.b,...g}))).filter(g=>g.liq);
   const bancos={};
   for(const x of P){const b=bancos[x.p.b]??={b:x.p.b,ganho:0,aplicado:0,acumulado:0,n:0};b.ganho+=x.ganho;if(x.estado==='curso'){b.aplicado+=x.cap;b.acumulado+=x.acumulado;b.n++}}
   // Juros que ainda vão cair nos próximos 365 dias, contando as renovações que a pessoa indicou
-  const previstos=P.flatMap(x=>periodos(x.p,hoje+365).filter(k=>k.fim>hoje&&k.fim<=hoje+365).map(k=>({b:x.p.b,dia:k.fim,liq:k.liq})));
+  const previstos=P.flatMap(x=>periodos(x.p,hoje+365).flatMap(k=>k.pagos).filter(g=>g.dia>hoje&&g.dia<=hoje+365).map(g=>({b:x.p.b,...g})));
   const pode=curso.filter(x=>x.ja.pode),aplicado=soma(curso,x=>x.cap);
   return{P,curso,ganhos,previstos,bancos:Object.values(bancos).sort((a,b)=>b.ganho-a.ganho||b.aplicado-a.aplicado),
     aplicado,acumulado:soma(curso,x=>x.acumulado),ganho:soma(ganhos,g=>g.liq),noFim:soma(curso,x=>x.noFim),

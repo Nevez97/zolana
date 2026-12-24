@@ -30,7 +30,7 @@ Não há leituras programadas. Quando um banco muda uma taxa, corrige-se à mão
 
 Alguns bancos recusam leituras automáticas ou publicam PDF em imagem. Esses aparecem em `robo/relatorio.md` como "sem leitura automática" e precisam de leitura assistida. Para as fichas técnicas em PDF da Caixa Angola, `robo/ler-no-navegador.js` lê o texto a partir de uma página do banco aberta no navegador.
 
-Campos especiais em `dados/depositos.json`: `ur` é o documento oficial que o robô lê quando a página só tem a ligação para ele; `req` é uma condição de acesso (`premium`, `salario` ou `menor`); `duv` marca uma taxa duvidosa. Uma data em `conf` ("Ficha de março de 2023") conta para a idade do documento.
+Campos especiais em `dados/depositos.json`: `ur` é o documento oficial que o robô lê quando a página só tem a ligação para ele; `req` é uma condição de acesso (`premium`, `salario` ou `menor`); `duv` marca uma taxa duvidosa; `pag` diz quando o banco paga os juros (`i` no início, `d`, `w`, `m` e `t` todos os dias, semanas, meses e trimestres, `mi` no início de cada mês) e só se põe quando não é no vencimento. Uma data em `conf` ("Ficha de março de 2023") conta para a idade do documento.
 
 O site só publica o que está confirmado. Ficam de fora os depósitos com `rever`, `duv` ou documento com mais de 18 meses, e a lista de trabalho `falta` em `dados/geral.json`. A escolha é feita ao construir. Na lista vêm primeiro os abertos à pessoa e depois os que pedem condição.
 
@@ -59,5 +59,12 @@ Precisa destes segredos no painel da Cloudflare (Workers > zolana > Settings > V
 | `CARTEIRA_CHAVE` | Texto ao acaso com pelo menos 32 caracteres. Guarda uma cópia: se se perder ou mudar, as Carteiras deixam de abrir |
 | `GOOGLE_ID`, `GOOGLE_SEGREDO` | Cliente OAuth do Google, com o endereço de retorno `https://zolana.nevesfpk.workers.dev/conta/volta/google` |
 | `MICROSOFT_ID`, `MICROSOFT_SEGREDO` | Registo na Microsoft, com `https://zolana.nevesfpk.workers.dev/conta/volta/microsoft` |
+
+| `BREVO_CHAVE` | Chave de API da Brevo, que envia os avisos de vencimento |
+| `AVISOS_REMETENTE` | E-mail de quem envia, confirmado na Brevo em Senders |
+
+Sem as duas últimas, os avisos por e-mail não aparecem no site. O servidor verifica os vencimentos de hora a hora, durante o dia.
+
+Os avisos de "Esta taxa mudou?" lêem-se em `/conta/taxas`. Não mudam o site: servem de lista de trabalho para a revisão mensal.
 
 Cada botão de entrada só aparece quando as suas chaves e a `CARTEIRA_CHAVE` existem. Para experimentar no computador: põe os mesmos nomes em `.dev.vars` e corre `npm run build && npx wrangler dev`.

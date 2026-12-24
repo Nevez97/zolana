@@ -1,6 +1,6 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import servidor from '../servidor/index.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import servidor,{avisar} from '../servidor/index.js';import {vence,porAvisar,hojeLuanda} from '../servidor/avisos.js';import {contas,lerDados} from '../motor.mjs';
 // D1 de imitação sobre SQLite
-const base=()=>{const q=new DatabaseSync(':memory:'),prepare=s=>({s,a:[],bind(...a){return{...this,a}},async first(){return q.prepare(this.s).get(...this.a)??null},async run(){return{meta:{changes:Number(q.prepare(this.s).run(...this.a).changes)}}}});return{q,prepare,async batch(l){for(const x of l)await x.run()}}};
+const base=()=>{const q=new DatabaseSync(':memory:'),prepare=s=>({s,a:[],bind(...a){return{...this,a}},async first(){return q.prepare(this.s).get(...this.a)??null},async all(){return{results:q.prepare(this.s).all(...this.a)}},async run(){return{meta:{changes:Number(q.prepare(this.s).run(...this.a).changes)}}}});return{q,prepare,async batch(l){for(const x of l)await x.run()}}};
 const O='https://z.test',env=()=>({DB:base(),CARTEIRA_CHAVE:'k'.repeat(40),GOOGLE_ID:'gid',GOOGLE_SEGREDO:'gs',MICROSOFT_ID:'mid',MICROSOFT_SEGREDO:'ms'});
 const pede=(e,p,{m='GET',c='',corpo,origem=O}={})=>servidor.fetch(new Request(O+p,{method:m,headers:{Cookie:c,...(m==='GET'?{}:{Origin:origem})},body:corpo&&JSON.stringify(corpo)}),e);
 const bolos=r=>r.headers.getSetCookie().map(x=>x.split(';')[0]).join('; '),cod=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -34,3 +34,27 @@ test('fotografia: só do Google, sem ficar na base de dados, e a letra quando n�
   assert.equal(await com('image/jpeg'),200);assert.equal(pedido,url);assert.equal(await com('text/html'),404);assert.equal(await com('image/jpeg',302),404);assert.equal((await pede(e,'/conta/foto')).status,401);
   for(const picture of[undefined,'https://mau.test/a.jpg','http://lh3.googleusercontent.com/a','https://googleusercontent.com.mau.test/a']){const b=await entra(e,'google',{picture});assert.equal((await eu(b.c)).conta.foto,false);assert.equal((await pede(e,'/conta/foto',{c:b.c})).status,404)}
 });
+// Avisos por e-mail
+const comAvisos=()=>({...env(),BREVO_CHAVE:'b',AVISOS_REMETENTE:'z@z.test',ENDERECO:O}),V={email_verified:true};
+const comEnvio=async(f,status=201,c={})=>{const real=globalThis.fetch,M=[];globalThis.fetch=async(u,o)=>{assert.equal(u,'https://api.brevo.com/v3/smtp/email');M.push(JSON.parse(o.body));return new Response(JSON.stringify(c),{status})};try{await f(M)}finally{globalThis.fetch=real}return M};
+const emDia=n=>new Date((hojeLuanda(Date.now()/1000)+n)*864e5).toISOString().slice(0,10);
+test('vencimento igual ao da Carteira',()=>{const C=contas(lerDados());for(const ren of['n','c','t'])for(const d of[7,30,90])for(let i=0;i<200;i+=3){const p={...dep,d,ren},h=C.diaDe('2025-12-20')+i,x=C.posicao(p,h);assert.equal(vence(p,h),x.estado==='curso'?x.vence:null)}});
+test('avisa a 15 e a 3 dias, uma vez cada',()=>{const h=100000,p=n=>({...dep,ini:new Date((h+n-90)*864e5).toISOString().slice(0,10)}),k=n=>porAvisar([p(n)],[],h).map(x=>+x.chave.split(':')[2]);assert.deepEqual([16,15,4,3,1].map(k),[[],[15],[15],[3],[3]]);const [a]=porAvisar([p(12)],[],h);assert.equal(porAvisar([p(12)],[a.chave],h).length,0)});
+test('ligar avisos, enviar sem valores e não repetir',async()=>{
+  const e=comAvisos(),{c}=await entra(e,'google',V),liga=l=>pede(e,'/conta/avisos',{m:'POST',c,corpo:{ligado:l}});
+  await pede(e,'/conta/carteira',{m:'PUT',c,corpo:{versao:0,dados:{deps:[{...dep,ini:emDia(-80)}]}}});
+  const M=await comEnvio(async()=>{assert.equal((await liga(true)).status,200);assert.equal(await avisar(e),1);assert.equal(await avisar(e),0);assert.equal(await avisar(e,Date.now()/1000+86400),0);assert.equal(await avisar(e,Date.now()/1000+8*86400),1)});
+  assert.equal(M.length,3);assert.equal(M[1].to[0].email,'ana@exemplo.ao');assert.match(M[1].subject,/Banco Segredo vence daqui a 10 dias/);assert.ok(!JSON.stringify(M).includes('7654321')&&!JSON.stringify(M).includes('7 654'));
+  assert.ok(!JSON.stringify(e.DB.q.prepare('SELECT * FROM avisos').all()).includes('ana@'));assert.equal((await(await pede(e,'/conta/eu',{c})).json()).conta.avisos,true);
+  const u=new URL(M[1].headers['List-Unsubscribe'].slice(1,-1)),n=()=>e.DB.q.prepare('SELECT count(*) n FROM avisos').get().n;
+  assert.equal((await pede(e,u.pathname+u.search.slice(0,-2)+'xx',{m:'POST'})).status,400);await pede(e,u.pathname+u.search);assert.equal(n(),1);await pede(e,u.pathname+u.search,{m:'POST',origem:'https://mail.google.com'});assert.equal(n(),0)});
+test('falha geral no envio tenta outra vez mais tarde',async()=>{const e=comAvisos(),{c}=await entra(e,'google',V);await pede(e,'/conta/carteira',{m:'PUT',c,corpo:{versao:0,dados:{deps:[{...dep,ini:emDia(-88)}]}}});
+  await comEnvio(async()=>assert.equal((await pede(e,'/conta/avisos',{m:'POST',c,corpo:{ligado:true}})).status,502),401);await comEnvio(()=>pede(e,'/conta/avisos',{m:'POST',c,corpo:{ligado:true}}));await comEnvio(async()=>assert.equal(await avisar(e),0),500);await comEnvio(async()=>assert.equal(await avisar(e),1))});
+test('só se avisa um e-mail confirmado e que não foi mexido no cookie',async()=>{const e=comAvisos(),liga=c=>pede(e,'/conta/avisos',{m:'POST',c,corpo:{ligado:true}}).then(r=>r.status);await comEnvio(async M=>{
+  assert.equal(await liga((await entra(e)).c),403);const {c}=await entra(e,'google',V),p=/(__Host-zolana=)([^.]+)\.([^.]*)(\..*?\.[^;]*)/.exec(c);assert.equal(await liga(`${p[1]}${p[2]}.${Buffer.from('outra@pessoa.ao').toString('base64url')}${p[4]}`),403);assert.equal(M.length,0);assert.equal(await liga(c),200)})});
+test('sem envio configurado não há avisos; apagar tudo também os apaga',async()=>{const e=env(),a=await entra(e,'google',V);assert.equal((await(await pede(e,'/conta/eu',{c:a.c})).json()).conta.avisos,null);assert.equal(await avisar(e),0);
+  const f=comAvisos(),b=await entra(f,'google',V);await comEnvio(()=>pede(f,'/conta/avisos',{m:'POST',c:b.c,corpo:{ligado:true}}));await pede(f,'/conta/apagar',{m:'POST',c:b.c});assert.equal(f.DB.q.prepare('SELECT count(*) n FROM avisos').get().n,0)});
+test('aviso de taxa mudada: sem login, só depósitos que existem, e contado',async()=>{const e=env(),p=(corpo,x={})=>pede(e,'/conta/taxas',{m:'POST',corpo,...x}).then(r=>r.status);
+  assert.equal(await p({dep:'bai-dp',dias:90,taxa:5.5}),200);assert.equal(await p({dep:'bai-dp',dias:90,taxa:5.5}),200);assert.equal(await p({dep:'bai-dp',dias:90,taxa:null}),200);
+  for(const m of[{dep:'x',dias:90},{dep:'bai-dp',dias:91},{dep:'bai-dp',dias:90,taxa:101},{dep:'bai-dp',dias:90,taxa:'5'},null])assert.equal(await p(m),400);assert.equal(await p({dep:'bai-dp',dias:90},{origem:'https://mau'}),403);
+  const L=await(await pede(e,'/conta/taxas')).json();assert.equal(L.length,2);assert.equal(L.find(x=>x.taxa===5.5).vezes,2);e.LIMITE={limit:async()=>({success:false})};assert.equal(await p({dep:'bai-dp',dias:90}),429)});

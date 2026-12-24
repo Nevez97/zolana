@@ -15,6 +15,8 @@ const grupo=(o,premium)=>o.pc?2:o.req&&!(o.req==='premium'&&premium)?1:0;
 const LEV=['Não permite levantar antes','Levantar antes perde todos os juros','Levantar antes perde os juros do período','Levantar antes perde parte dos juros','Levantar antes sem penalização','Permite levantar antes, penalização por confirmar'];
 const levTxt=o=>o.semlev?'Levantamento antecipado por confirmar':LEV[o.lev];
 const permite=o=>o.lev>0&&!o.semlev;
+// pag: quando o banco paga os juros. Sem pag, paga tudo no vencimento
+const PAG={f:'No fim do prazo',i:'No início',d:'Todos os dias',w:'Todas as semanas',m:'Todos os meses',mi:'No início de cada mês',t:'Todos os trimestres'},PAGDIAS={d:1,w:7,m:365/12,mi:365/12,t:365/4};
 // Taxas por período para um montante; null se o montante não é aceite
 function taxas(o,d,cap,seg='p'){
   if(cap<(seg==='e'&&o.mine||o.min))return null;

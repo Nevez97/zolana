@@ -118,7 +118,7 @@ a.cta{width:auto;display:inline-flex;align-items:center;padding:0 26px;border-ra
 
 /* Carteira */
 .ct{display:flex;align-items:center;justify-content:space-between;gap:24px}.ct .fig{width:clamp(104px,18vw,210px);flex:none}.ct h1{margin-bottom:14px}#k-topo p{margin:0}.k-g{font:600 clamp(34px,6vw,54px)/1.15 Outfit;font-variant-numeric:tabular-nums;margin:4px 0 8px!important}
-.k-f{max-width:520px}.f2 p{margin:0}.f2 #k-er:empty{display:none}
+.k-f{max-width:520px}.f2 p{margin:0}.f2 :is(#k-er,#m-e):empty{display:none}
 input[type=date]{width:100%;min-height:50px;border:1px solid var(--edge);border-radius:14px;background:var(--field);color:var(--ink);font:500 16px Inter,sans-serif;padding:0 14px}
 .k-fo{display:grid;gap:12px;margin:20px 0 12px}.k-en{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 20px;border:1px solid var(--edge);border-radius:18px;text-decoration:none;font-weight:600;background:var(--field)}.k-en:hover{border-color:var(--hot)}.k-en svg{width:26px;height:26px;margin:0;flex:none}.k-en small{display:block;font-weight:400;color:var(--mut)}
 .seta::after{transform:rotate(-45deg)}.k-li{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(20px,4vw,48px)}.k-li b{display:block;font:600 19px Outfit;margin-bottom:4px}
@@ -147,3 +147,4 @@ dialog{border:0;border-radius:24px;padding:0;background:var(--bg);color:var(--in
 @media(max-width:560px){.topo #conta{margin-left:auto}}
 #conta img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:2px solid #fff}
 .topo .bar{position:relative}#c-m{position:absolute;right:0;top:54px;z-index:12;width:min(290px,calc(100vw - 40px));background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:0 12px 32px #14062440}#c-m p{margin:0;padding:8px 12px 10px;font-size:14px;color:var(--mut);overflow-wrap:anywhere;border-bottom:1px solid var(--line);margin-bottom:6px}#c-m button{display:block;width:100%;text-align:left;background:none;border-radius:12px;padding:0 12px;min-height:48px}#c-m button:hover{background:var(--soft)}#c-m :focus-visible{outline-color:var(--hot)}
+.k-avs{margin:18px 0 22px;max-width:640px}.k-avs p{margin:6px 0 0}

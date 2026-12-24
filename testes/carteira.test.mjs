@@ -17,3 +17,11 @@ test('ganhos por mês, ano e 12 meses',()=>{const g=[{dia:H('2026-06-01'),liq:1}
   assert.equal(s('mes'),1);assert.equal(s('ano'),3);assert.equal(s('12m'),7);assert.equal(s('tudo'),15);
   const m=C.porMes(g,[{dia:H('2026-08-05'),liq:3}],H('2026-06-30'));assert.equal(m.length,13);assert.equal(m[6].recebido,1);assert.equal(m[8].previsto,3)});
 test('previsão conta as renovações dos próximos 12 meses',()=>{const r=C.carteira([D({ren:'c'})],H('2026-01-01'));assert.equal(r.previstos.length,4)});
+test('juros pagos durante o prazo contam na data de cada pagamento',()=>{
+  const d=D({ts:[12],d:365,pag:'m',lev:2}),j=1e6*.12*.9,x=C.posicao(d,H('2026-04-15')),r=C.carteira([d],H('2026-04-15'));
+  assert.equal(C.pagamentos(d,1e6,0).length,12);assert.equal(x.estado,'curso');perto(x.ganho,j/12*3);perto(x.recebido,j/12*3);perto(x.noFim+x.recebido,1e6+j);perto(x.acumulado,j*104/365-j/12*3);
+  perto(x.ja.valor,1e6);perto(r.ganho,j/12*3);perto(r.previstos.reduce((s,g)=>s+g.liq,0),j/12*9);perto(C.posicao(d,H('2027-01-01')).ganho,j)});
+test('juros no início contam logo, e só o capital se renova',()=>{const d=D({pag:'i',ren:'t'}),x=C.posicao(d,H('2026-01-01')),y=C.posicao(d,H('2026-04-01'));perto(x.ganho,j90);perto(x.noFim,1e6);perto(x.acumulado,0);perto(y.cap,1e6);perto(y.ganho,2*j90);
+  const s=C.pagamentos(D({ts:[7,9,15],pag:'mi'}),1e6,0);assert.deepEqual(s.map(g=>g.dia),[0,30,60]);perto(s[0].liq,1e6*.07*30/365*.9)});
+test('levantar antes, com juros já pagos: o total do período é o que a pessoa indicou',()=>{const x=C.posicao(D({pag:'m',ts:[12],d:365,fim:'2026-04-15',rec:0}),H('2026-12-01'));perto(x.ganho,0);const y=C.posicao(D({pag:'m',ts:[12],d:365,lev:1}),H('2026-04-15'));assert.equal(y.ja.certo,false);assert.ok(y.ja.valor<1e6)});
+test('depósitos antigos sem pag usam o que o site sabe',()=>{assert.equal(C.pagDe(D({b:'BFA',n:'Juros Trimestrais'})),'t');assert.equal(C.pagDe(D({b:'BFA',n:'Juros Trimestrais',pag:'f'})),'f');assert.equal(C.pagDe(D()),'f')});
