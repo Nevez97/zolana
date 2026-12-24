@@ -35,7 +35,7 @@
   "falhas": 0
  },
  "bai-rc": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bai-di": {
@@ -236,11 +236,11 @@
   "falhas": 0
  },
  "bic-ck": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "kev-ik": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "bci-mv": {
@@ -291,11 +291,11 @@
   "falhas": 0
  },
  "std-dp": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "std-vc": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "sol-av": {
@@ -344,47 +344,47 @@
   "falhas": 0
  },
  "bic-ma": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "bic-po": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "bic-cm": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "bpc-dp": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "cxa-fa": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-ka": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-cd": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-pf": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-es": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-rm": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "cxa-rc": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "yet-mn": {
@@ -483,11 +483,11 @@
   "falhas": 0
  },
  "yet-ms": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "yet-nt": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bni-20": {
@@ -594,7 +594,7 @@
   "falhas": 0
  },
  "bni-nt": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bni-mn": {
@@ -742,11 +742,11 @@
   "falhas": 0
  },
  "bch-sm": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bch-cm": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "bca-dp": {
@@ -862,7 +862,7 @@
   "falhas": 0
  },
  "eco-re": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "o site recusou a leitura: 403"
  },
  "eco-nt": {
@@ -966,7 +966,7 @@
   "falhas": 0
  },
  "acc-pc": {
-  "falhas": 3,
+  "falhas": 4,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "chi-dp": {
@@ -1175,11 +1175,65 @@
   "falhas": 0
  },
  "std-vt": {
-  "falhas": 1,
+  "falhas": 2,
   "motivo": "as taxas guardadas não aparecem na fonte"
  },
  "std-ve": {
-  "falhas": 1,
+  "falhas": 2,
   "motivo": "as taxas guardadas não aparecem na fonte"
+ },
+ "bir-pr": {
+  "marca": {
+   "molde": "r enovação #. constituição do depósito # ‐ # #% #% #% # ‐ # #% #% #% # ‐ # #% #% #% # ‐ # página # de # belas business park, edf. bengo, piso # produt o d estinad o a c liente s p articulare s e e mpresa . e xclusiv o p ar a n ovo s r ecursos. a d at a de i níci o do d epósit o a p raz o s er á fi xad a no p raz o m áxim o de d oi s d ia s ú tei s apó s a a ssinatur a do c ontrat o de s ubscrição. mobilização total ou parcial permitida. até #% do prazo do dp꞉ penalização total dos juros. mobilização acima de #% do prazo do dp꞉ penalização #% do valor dos juros. ficha t écnic a inf ormativ a do pr odut o financ eir o (fti) dp premium banc o bir kwanza kz # montantes # mês # meses # meses #% #% #% # meses > # negociável #% #% #% #% fpdpp_#_v.# # t anl página # de # fpdpp_#_v.#",
+   "nums": [
+    8,
+    500000,
+    25000000,
+    5.5,
+    7.5,
+    8,
+    25000001,
+    50000000,
+    6,
+    8,
+    8.5,
+    50000001,
+    150000000,
+    6.5,
+    8.5,
+    9,
+    150000001,
+    500000000,
+    1,
+    2,
+    7,
+    50,
+    50,
+    50,
+    500000,
+    1,
+    6,
+    12,
+    6,
+    6.5,
+    7.5,
+    3,
+    500000000,
+    7,
+    9,
+    10.75,
+    8,
+    1,
+    3,
+    11.2,
+    2,
+    2,
+    1,
+    3500
+   ]
+  },
+  "tx": "{\"30\":{\"esc\":[[500000,5.5],[25000001,6],[50000001,6.5],[150000001,7]],\"max\":500000000},\"90\":{\"esc\":[[500000,6],[25000001,6.5],[50000001,7.5],[150000001,8]],\"max\":500000000},\"180\":{\"esc\":[[500000,7.5],[25000001,8],[50000001,8.5],[150000001,9]],\"max\":500000000},\"365\":{\"esc\":[[500000,8],[25000001,8.5],[50000001,9],[150000001,10.75]],\"max\":500000000}}",
+  "lido": "2026-12-24",
+  "falhas": 0
  }
 }
