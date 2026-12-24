@@ -904,53 +904,12 @@
  "eco-re": {
   "falhas": 0,
   "tx": "{\"30\":5.25,\"90\":7.5,\"180\":9,\"270\":10.5,\"365\":11.25}",
-  "lido": "2026-12-24",
-  "marca": {
-   "molde": "recursos existentes#% #%depósito rendimento net#% #% #% #% #%depósito exclusivo#% #%#%depósito flexíveldepósito poupança bankita a crescer#% #%depósito poupança saláriolegenda:tanb taxa anual nominal brutaiac imposto sobre a aplicação de capitaismn moeda nacional (kwanza)data-valordia da semana, de segunda a sexta-feira, exceptuando os feriados nacionais.≥ # #% nota (#)≥ #≥ # #%#.#. depósitos à prazo em moeda nacional - taxa fixa#%≥",
-   "nums": [
-    6,
-    8.25,
-    2.25,
-    3,
-    5.25,
-    7.5,
-    9,
-    8.25,
-    9.75,
-    11.25,
-    16.5,
-    16.5,
-    1000000,
-    9,
-    5,
-    1000000,
-    1000000,
-    10.5,
-    1.2,
-    1,
-    9
-   ]
-  }
+  "lido": "2026-12-24"
  },
  "eco-nt": {
-  "marca": {
-   "molde": "meses # meses # e # meses remuneração (tanb) qualquer montante #% #% #% #% #% #% regime de capitalização sem capitalização de juros montante",
-   "nums": [
-    6,
-    9,
-    12,
-    2.25,
-    3,
-    5.25,
-    7.5,
-    9,
-    10.5
-   ]
-  },
   "tx": "{\"7\":2.25,\"15\":3,\"30\":5.25,\"90\":7.5,\"180\":9,\"270\":10.5,\"365\":10.5}",
   "lido": "2026-12-24",
-  "falhas": 2,
-  "motivo": "a página mudou de texto; as taxas antigas ainda lá aparecem"
+  "falhas": 0
  },
  "eco-ex": {
   "marca": {

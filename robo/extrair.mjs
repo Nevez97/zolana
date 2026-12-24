@@ -42,8 +42,8 @@ const ALHEIO=/luibor|comiss|cart[ãa]o|spread|transfer|contribui/iu, NOME=/\bdp 
 // Uma taxa sozinha é fácil de confundir: tem de vir logo depois de "TANB" ou "taxa …", ou ter o prazo ao lado
 function sozinha(t,x,dias,p){
   const antes=t.slice(Math.max(0,x.a-90),x.a);
-  // Linha de preçário: nome do depósito, células vazias, taxa e IAC
-  if(p){const k=simples(antes),i=k.lastIndexOf(p);if(i>=0&&/^[^\p{L}\d]*$/u.test(k.slice(i+p.length))&&/\biac\b/i.test(t.slice(x.b,x.b+30)))return true}
+  // Linha de preçário: nome do depósito, notas, mínimo, a taxa como única percentagem e a seguir o IAC
+  if(p){const k=simples(t.slice(Math.max(0,x.a-130),x.a)),i=k.lastIndexOf(p),meio=k.slice(i+p.length);if(i>=0&&!/%/.test(meio)&&!ALHEIO.test(meio)&&/^\s*%(\s*at[ée]\s*[\d.,]+\s*%)?[\s-]*iac\b/i.test(t.slice(x.b,x.b+40)))return true}
   if(ALHEIO.test(antes)||/\biva\b[^%]{0,30}$/i.test(antes)||/^\s*%?\s*a\.\s?m\./.test(t.slice(x.b,x.b+8)))return false;
   // Encostada a outra percentagem: é uma célula de uma linha com vários prazos, de outro depósito
   if(/^\s*%?\s*\d[\d.,]*\s*%/.test(t.slice(x.b,x.b+14))||/%\s*$/.test(antes))return false;
@@ -62,8 +62,9 @@ export function trecho(texto,taxas,dias=[],nome='',margem=60){
         const c=conta.get(n[e].v)-1;c?conta.set(n[e].v,c):conta.delete(n[e].v);e++;
       }
     }
-    // Taxas de outros depósitos pelo meio: o trecho saltou de linha em linha e não prova nada. O 10% é o IAC.
-    const pcts=numeros(t).filter(x=>x.pct),puro=x=>pcts.filter(k=>k.i>=x.a&&k.f<=x.b&&k.v!==10&&!taxas.includes(k.v)).length<=taxas.length;
+    // Taxas de outros depósitos pelo meio: o trecho saltou de linha em linha e não prova nada. O 10% é o IAC
+    // e o que vem depois de "até" é o máximo de um intervalo.
+    const pcts=numeros(t).filter(x=>x.pct),puro=x=>pcts.filter(k=>k.i>=x.a&&k.f<=x.b&&k.v!==10&&!taxas.includes(k.v)&&!/at[ée]\s*$/i.test(t.slice(Math.max(0,k.i-6),k.i))).length<=taxas.length/3;
     const m=achados.filter(x=>x.b-x.a<=limite(soPct)&&(taxas.length<2||puro(x))&&PISTA.test(t.slice(Math.max(0,x.a-220),x.b+60))&&(taxas.length>1||soPct&&sozinha(t,x,dias,p))).sort((x,y)=>comNome(x)-comNome(y)||(x.b-x.a)-(y.b-y.a))[0];
     if(m)return corta(t,m.a,m.b,margem);
   }

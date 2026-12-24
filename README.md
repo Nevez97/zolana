@@ -28,9 +28,9 @@ node robo/correr.mjs --ensaio   # lê os bancos sem gravar nada
 4. Em qualquer outro caso mantém a taxa antiga, mostra "taxa em revisão" no site e abre um aviso em Issues.
 5. Corre os testes. Se falharem, não grava nada.
 
-Alguns bancos recusam leituras automáticas ou publicam PDF em imagem. Esses aparecem em `robo/relatorio.md` como "sem leitura automática" e precisam de leitura assistida.
+Alguns bancos recusam leituras automáticas ou publicam PDF em imagem. Esses aparecem em `robo/relatorio.md` como "sem leitura automática" e precisam de leitura assistida. Para as fichas técnicas em PDF da Caixa Angola, `robo/ler-no-navegador.js` lê o texto a partir de uma página do banco aberta no navegador.
 
-Campos especiais em `dados/depositos.json`: `ur` é a fonte que o robô lê quando a página normal não serve; `req` é uma condição de acesso (`premium` ou `salario`); `duv` marca uma taxa duvidosa. Uma data em `conf` ("Ficha de março de 2023") conta para a idade do documento.
+Campos especiais em `dados/depositos.json`: `ur` é o documento oficial que o robô lê quando a página só tem a ligação para ele; `req` é uma condição de acesso (`premium`, `salario` ou `menor`); `duv` marca uma taxa duvidosa. Uma data em `conf` ("Ficha de março de 2023") conta para a idade do documento.
 
 Ordem no site: primeiro os depósitos confirmados e abertos à pessoa, depois os que pedem condição, no fim os que estão por confirmar (taxa em revisão, leitura com mais de 3 semanas, documento com mais de 18 meses ou `duv`).
 
