@@ -1,0 +1,5 @@
+// Carrega src/motor.js em Node, com os mesmos cálculos que correm no navegador
+import fs from 'node:fs';
+const fonte=fs.readFileSync(new URL('./src/motor.js',import.meta.url),'utf8');
+export const motor=DADOS=>new Function('DADOS',fonte+';return{DPS,IAC,INFL,ULTIMA,LEV,levTxt,media,juro,taxas,simular,emDias,valorEm,melhorNormal,avisos}')(structuredClone(DADOS));
+export const lerDados=()=>({...JSON.parse(fs.readFileSync(new URL('./dados/geral.json',import.meta.url))),...JSON.parse(fs.readFileSync(new URL('./dados/depositos.json',import.meta.url)))});

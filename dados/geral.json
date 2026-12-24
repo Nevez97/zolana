@@ -1,0 +1,42 @@
+{
+ "inflacao": {
+  "valor": 8.16,
+  "mes": "outubro de 2026",
+  "fonte": "http://novojornal.co.ao/economia/detalhe/bna-corta-taxa-de-juro-directora-para-14-a-boleia-da-desaceleracao-da-inflacao-para-816-76141.html",
+  "nome": "Novo Jornal"
+ },
+ "imposto": 10,
+ "garantia": 12500000,
+ "falta": [
+  "Bankita a Crescer, no BPC e no BCA: 16,5% ao ano, sem imposto no BPC, mas só para poupanças de 1 000 a 250 000 Kz.",
+  "BPC Crescer: 14% para crianças até 14 anos.",
+  "Banco Sol: +Kumbu depende do salário, e Isenta e Empresas não mostram taxas.",
+  "DP Keve, DP Visa 26% do Keve e Super Poupança do BFA: taxas por prazo pouco claras.",
+  "Maxi Multiplica do BNI e Yetu Bué: taxas por prazo pouco claras.",
+  "BDA: financia projectos e não anuncia depósitos ao público.",
+  "Depósitos em dólares e euros."
+ ],
+ "bancos": [
+  {"nome": "Atlântico", "slug": "atlantico", "grupo": "sistemico", "simbolo": "/img/bancos/atlantico-simbolo.webp", "logotipo": "/img/bancos/atlantico.webp", "fundo": "#fff"},
+  {"nome": "BAI", "slug": "bai", "grupo": "sistemico", "simbolo": "/img/bancos/bai-simbolo.webp", "logotipo": "/img/bancos/bai.webp", "fundo": "#fff"},
+  {"nome": "BFA", "slug": "bfa", "grupo": "sistemico", "simbolo": "/img/bancos/bfa-simbolo.webp", "logotipo": "/img/bancos/bfa.webp", "fundo": "#fff"},
+  {"nome": "BIC", "slug": "bic", "grupo": "sistemico", "simbolo": "/img/bancos/bic-simbolo.webp", "logotipo": "/img/bancos/bic.webp", "fundo": "#fff"},
+  {"nome": "BPC", "slug": "bpc", "grupo": "sistemico", "simbolo": "/img/bancos/bpc-simbolo.webp", "logotipo": "/img/bancos/bpc.webp", "fundo": "#fff"},
+  {"nome": "Standard Bank", "slug": "standard-bank", "grupo": "sistemico", "simbolo": "/img/bancos/standard-bank-simbolo.webp", "logotipo": "/img/bancos/standard-bank.webp", "fundo": "#0032a1"},
+  {"nome": "Access Bank", "slug": "access-bank", "grupo": "outro", "simbolo": "/img/bancos/access-bank-simbolo.webp", "logotipo": "/img/bancos/access-bank.webp", "fundo": "#fff"},
+  {"nome": "Banco da China", "slug": "banco-da-china", "grupo": "outro", "simbolo": "/img/bancos/banco-da-china-simbolo.webp", "logotipo": "/img/bancos/banco-da-china.webp", "fundo": "#fff"},
+  {"nome": "Banco Económico", "slug": "banco-economico", "grupo": "outro", "simbolo": "/img/bancos/banco-economico-simbolo.webp", "logotipo": "/img/bancos/banco-economico.webp", "fundo": "#fff"},
+  {"nome": "Banco Sol", "slug": "banco-sol", "grupo": "outro", "simbolo": "/img/bancos/banco-sol-simbolo.webp", "logotipo": "/img/bancos/banco-sol.webp", "fundo": "#fff"},
+  {"nome": "Banco Valor", "slug": "banco-valor", "grupo": "outro", "simbolo": "/img/bancos/banco-valor-simbolo.webp", "logotipo": "/img/bancos/banco-valor.webp", "fundo": "#fff"},
+  {"nome": "Banco Yetu", "slug": "banco-yetu", "grupo": "outro", "simbolo": "/img/bancos/banco-yetu-simbolo.webp", "logotipo": "/img/bancos/banco-yetu.webp", "fundo": "#fff"},
+  {"nome": "BCA", "slug": "bca", "grupo": "outro", "simbolo": "/img/bancos/bca-simbolo.webp", "logotipo": "/img/bancos/bca.webp", "fundo": "#fff"},
+  {"nome": "BCH", "slug": "bch", "grupo": "outro", "simbolo": "/img/bancos/bch-simbolo.webp", "logotipo": "/img/bancos/bch.webp", "fundo": "#fff"},
+  {"nome": "BCI", "slug": "bci", "grupo": "outro", "simbolo": "/img/bancos/bci-simbolo.webp", "logotipo": "/img/bancos/bci.webp", "fundo": "#e72a87"},
+  {"nome": "BCS", "slug": "bcs", "grupo": "outro", "simbolo": "/img/bancos/bcs-simbolo.webp", "logotipo": "/img/bancos/bcs.webp", "fundo": "#3e3e3e"},
+  {"nome": "BDA", "slug": "bda", "grupo": "outro", "simbolo": "/img/bancos/bda-simbolo.webp", "logotipo": "/img/bancos/bda.webp", "fundo": "#fff"},
+  {"nome": "BIR", "slug": "bir", "grupo": "outro", "simbolo": "/img/bancos/bir-simbolo.webp", "logotipo": "/img/bancos/bir.webp", "fundo": "#fff"},
+  {"nome": "BNI", "slug": "bni", "grupo": "outro", "simbolo": "/img/bancos/bni-simbolo.webp", "logotipo": "/img/bancos/bni.webp", "fundo": "#fff"},
+  {"nome": "Caixa Angola", "slug": "caixa-angola", "grupo": "outro", "simbolo": "/img/bancos/caixa-angola-simbolo.webp", "logotipo": "/img/bancos/caixa-angola.webp", "fundo": "#fff"},
+  {"nome": "Keve", "slug": "keve", "grupo": "outro", "simbolo": "/img/bancos/keve-simbolo.webp", "logotipo": "/img/bancos/keve.webp", "fundo": "#fff"}
+ ]
+}

@@ -1,0 +1,106 @@
+// Leitura de taxas em texto. Sem rede nem ficheiros, para poder ser testado.
+//
+// Princípio: nunca adivinhar. Guarda-se o "molde" do trecho onde as taxas foram lidas da última vez
+// (o texto com cada número trocado por #) e os números que lá estavam. Na leitura seguinte:
+//   - molde igual e números iguais      -> confirmada
+//   - molde igual e só mudou uma taxa   -> nova, com o valor lido no mesmo sítio
+//   - qualquer outra coisa              -> rever (uma pessoa decide; o site mantém o valor antigo)
+
+// Um trecho maior do que isto quer dizer que as taxas apanhadas são de sítios sem relação
+const LIMITE=4000;
+const ENT={nbsp:' ',amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",aacute:'á',eacute:'é',iacute:'í',oacute:'ó',uacute:'ú',atilde:'ã',otilde:'õ',acirc:'â',ecirc:'ê',ocirc:'ô',agrave:'à',ccedil:'ç',ordm:'º',ordf:'ª',percnt:'%',ndash:'-',mdash:'-'};
+export function textoDeHtml(html){
+  return html.replace(/<!--[\s\S]*?-->/g,' ').replace(/<(script|style|noscript|svg|head|nav|header|footer)\b[\s\S]*?<\/\1\s*>/gi,' ')
+    .replace(/<[^>]+>/g,' ').replace(/&#x([0-9a-f]+);/gi,(_,x)=>String.fromCodePoint(parseInt(x,16))).replace(/&#(\d+);/g,(_,x)=>String.fromCodePoint(+x)).replace(/&([a-z]+);/gi,(m,n)=>ENT[n]??ENT[n.toLowerCase()]??m);
+}
+export const limpar=t=>t.normalize('NFKC').replace(/[\u00ad\u200b-\u200f\ufeff]/g,'').replace(/\s+/g,' ').trim();
+
+// Um número com separador de milhares (ponto ou espaço) e casas decimais (vírgula ou ponto)
+const NUM=/\d{1,3}(?:[. ]\d{3})+(?:,\d+)?(?!\d)|\d+(?:[.,]\d+)?/g;
+export function valor(s){
+  s=s.replace(/ /g,'');
+  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');
+  return parseFloat(s.replace(',','.'));
+}
+export function numeros(t){
+  return [...t.matchAll(NUM)].map(m=>({v:valor(m[0]),i:m.index,f:m.index+m[0].length,pct:/^\s*%/.test(t.slice(m.index+m[0].length,m.index+m[0].length+3))}));
+}
+export const molde=t=>t.replace(NUM,'#').replace(/\s+/g,' ').toLowerCase();
+
+// Todas as taxas de um depósito, sem repetições
+export const taxasDe=tx=>[...new Set(Object.values(tx).flatMap(t=>typeof t==='number'?[t]:Array.isArray(t)?t:t.esc.flatMap(e=>e[1])))];
+
+// O menor trecho do texto que contém todas as taxas, com margem para dar contexto. Tem de estar perto de
+// uma palavra como "taxa" ou "TANB": um "DP BFA 10%" num menu não serve de prova.
+const PISTA=/tax|tan\b|tanb|juro|remunera/i;
+export function trecho(texto,taxas,margem=60){
+  const t=limpar(texto),limite=soPct=>Math.min(LIMITE,(soPct?400:100)+(soPct?150:60)*taxas.length);
+  for(const soPct of[true,false]){
+    const n=numeros(t).filter(x=>taxas.includes(x.v)&&(!soPct||x.pct)),conta=new Map(),achados=[];let e=0;
+    for(let d=0;d<n.length;d++){
+      conta.set(n[d].v,(conta.get(n[d].v)||0)+1);
+      while(conta.size===taxas.length){
+        achados.push({a:n[e].i,b:n[d].f});
+        const c=conta.get(n[e].v)-1;c?conta.set(n[e].v,c):conta.delete(n[e].v);e++;
+      }
+    }
+    const m=achados.filter(x=>x.b-x.a<=limite(soPct)&&PISTA.test(t.slice(Math.max(0,x.a-220),x.b+60))).sort((x,y)=>(x.b-x.a)-(y.b-y.a))[0];
+    if(m)return corta(t,m.a,m.b,margem);
+  }
+  return null;
+}
+// Alarga até ao espaço mais próximo, sem partir números nem palavras
+function corta(t,a,b,mg){
+  a=Math.max(0,a-mg);b=Math.min(t.length,b+mg);
+  const n=numeros(t).find(x=>x.i<a&&x.f>a);if(n)a=n.i;const u=numeros(t).find(x=>x.i<b&&x.f>b);if(u)b=u.f;
+  while(a>0&&/\S/.test(t[a-1]))a--;while(b<t.length&&/\S/.test(t[b]))b++;
+  return t.slice(a,b);
+}
+export function marca(texto,taxas){
+  const s=trecho(texto,taxas);
+  if(!s)return null;
+  return {molde:molde(s),nums:numeros(s).map(x=>x.v)};
+}
+
+// Compara o texto de hoje com a marca guardada
+export function comparar(texto,marcaAntiga,tx,{maxMudanca=5,maxTaxa=40}={}){
+  const taxas=taxasDe(tx);
+  if(!marcaAntiga){
+    const m=marca(texto,taxas);
+    return m?{estado:'confirmada',marca:m,primeira:true}:{estado:'rever',motivo:'as taxas guardadas não aparecem na fonte'};
+  }
+  const t=limpar(texto),todo=molde(t),i=todo.indexOf(marcaAntiga.molde);
+  if(i<0){
+    // O texto mudou à volta, mas todas as taxas continuam juntas: confirma e guarda a marca nova
+    const m=marca(texto,taxas);
+    if(m&&m.nums.length===marcaAntiga.nums.length&&m.nums.every((v,k)=>v===marcaAntiga.nums[k]))return {estado:'confirmada',marca:m};
+    return {estado:'rever',motivo:m?'a página mudou de texto; as taxas antigas ainda lá aparecem':'a página mudou e as taxas antigas já não aparecem'};
+  }
+  if(todo.indexOf(marcaAntiga.molde,i+1)>=0)return {estado:'rever',motivo:'o mesmo trecho aparece mais do que uma vez'};
+  const antes=(todo.slice(0,i).match(/#/g)||[]).length,agora=numeros(t).slice(antes,antes+marcaAntiga.nums.length).map(x=>x.v);
+  const muda=new Map();
+  for(let k=0;k<agora.length;k++){
+    const a=marcaAntiga.nums[k],n=agora[k];
+    if(a===n)continue;
+    if(!taxas.includes(a))return {estado:'rever',motivo:`mudou um número que não é taxa: ${a} para ${n}`};
+    if(muda.has(a)&&muda.get(a)!==n)return {estado:'rever',motivo:`a taxa ${a}% passou a valores diferentes`};
+    muda.set(a,n);
+  }
+  if(!muda.size)return {estado:'confirmada',marca:marcaAntiga};
+  for(const [a,n] of muda){
+    // Se o valor antigo ainda lá está, não se sabe a que prazo pertence a mudança
+    if(marcaAntiga.nums.some((v,k)=>v===a&&agora[k]===a))return {estado:'rever',motivo:`só parte dos ${a}% mudou para ${n}%`};
+    if(!(n>0&&n<=maxTaxa)||Math.abs(n-a)>maxMudanca)return {estado:'rever',motivo:`mudança grande: ${a}% para ${n}%`};
+  }
+  // Duas entradas com a mesma taxa que só aparece uma vez na página: não dá para saber qual mudou
+  for(const a of muda.keys()){
+    const naPagina=marcaAntiga.nums.filter(v=>v===a).length,nosDados=contar(tx,a);
+    if(nosDados>1&&naPagina<nosDados)return {estado:'rever',motivo:`a taxa ${a}% serve vários prazos`};
+  }
+  return {estado:'nova',mudancas:[...muda].map(([de,para])=>({de,para})),tx:trocar(tx,muda),marca:{molde:marcaAntiga.molde,nums:agora}};
+}
+const contar=(tx,a)=>Object.values(tx).flatMap(t=>typeof t==='number'?[t]:Array.isArray(t)?t:t.esc.flatMap(e=>e[1])).filter(v=>v===a).length;
+export function trocar(tx,muda){
+  const f=v=>muda.has(v)?muda.get(v):v;
+  return Object.fromEntries(Object.entries(tx).map(([d,t])=>[d,typeof t==='number'?f(t):Array.isArray(t)?t.map(f):{...t,esc:t.esc.map(([m,r])=>[m,Array.isArray(r)?r.map(f):f(r)])}]));
+}

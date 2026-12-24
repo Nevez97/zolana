@@ -1,0 +1,42 @@
+name: Actualizar taxas
+# Segunda, quarta e sexta às 6h17 de Luanda (5h17 UTC). Também se pode correr à mão em Actions.
+on:
+  schedule:
+    - cron: '17 5 * * 1,3,5'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: taxas
+jobs:
+  taxas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: robo
+        name: Ler os sites dos bancos
+        run: node robo/correr.mjs
+      # Se os testes ou a construção falharem, nada é gravado e o site fica como estava
+      - run: npm test
+      - run: npm run build
+      - name: Gravar as mudanças
+        run: |
+          git config user.name "Zolana robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados robo/estado.json robo/relatorio.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Taxas: leitura de $(TZ=Africa/Luanda date +%d/%m/%Y)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push
+      - name: Avisar quando há taxas novas ou por rever
+        if: steps.robo.outputs.avisar == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Taxas de $(TZ=Africa/Luanda date +%d/%m/%Y)" --body-file robo/relatorio.md

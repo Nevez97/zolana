@@ -1,0 +1,117 @@
+<a class="salta" href="/">Saltar para o conteúdo</a>
+{{topo}}
+<main id="v-simular" hidden>
+<section class="band sky"><div class="in">
+<div class="her"><h1>Quanto rende o teu depósito?</h1>
+<div class="ilu cena" aria-hidden="true"><img class="base" src="/img/frasco.webp" width="340" height="346" alt=""><img class="moeda" src="/img/frasco-moeda-1.webp" width="63" height="64" alt="" style="left:29.12%;top:1.45%;width:18.53%"><img class="moeda" src="/img/frasco-moeda-2.webp" width="53" height="53" alt="" style="left:4.71%;top:6.65%;width:15.59%"></div><div class="hc"><label for="q-v">Valor a aplicar</label><div class="cap"><input type="text" id="q-v" class="val" inputmode="numeric" autocomplete="off"><span aria-hidden="true">Kz</span></div></div></div>
+</div></section>
+<section class="band"><div class="in"><div class="top">
+<div class="f2">
+<div class="t2"><label for="q-b">Banco</label><select id="q-b"></select></div>
+<div class="t2"><label for="q-n">Durante</label><div class="tm"><input type="text" id="q-n" inputmode="numeric" autocomplete="off"><select id="q-un" aria-label="Unidade de tempo"><option value="d">dias</option><option value="m">meses</option><option value="a">anos</option></select></div></div>
+<div class="w" id="w-o"><label for="q-o">Depósito</label><select id="q-o"></select></div>
+<div class="w" id="w-t"><label for="q-t">Taxa anual bruta indicada pelo banco (%)</label><input type="text" id="q-t" inputmode="decimal" autocomplete="off"></div>
+<div><label for="q-s">Tipo de cliente</label><select id="q-s"><option value="p">Particular</option><option value="e">Empresa</option></select></div>
+<div id="w-r"><label for="q-r">Se vencer antes</label><select id="q-r"><option value="r">Renovar</option><option value="i">Deixar parado</option></select></div>
+</div>
+<div class="best" id="q-res" aria-live="polite"></div>
+</div>
+</div></section>
+<div id="q-det">
+<section class="band"><div class="in">
+<div class="cf"><div><h2>Como o dinheiro cresce</h2>
+<p class="mut" id="q-exp"></p></div><img class="fig" src="/img/porquinho.webp" width="300" height="402" alt=""></div>
+<svg id="q-cht" class="graf" role="slider" tabindex="0" aria-label="Ganho em cada dia. Usa as setas para mudar de dia"></svg>
+<p class="leit" id="q-cht-l"></p>
+<div class="scroll"><table id="per"></table></div>
+</div></section>
+<section class="band soft" id="q-outros"><div class="in"><h2>Outras opções neste banco</h2><p class="mut">Para o mesmo valor e o mesmo tempo.</p><div id="q-alt"></div></div></section>
+</div>
+<section class="band"><div class="in"><p class="sm mut" style="margin:0">Taxas lidas nos sites dos bancos. Última leitura: <span class="ul"></span>. Confirma com o banco antes de aplicar. <a data-ecra href="/">Ver fontes e regras de cálculo</a></p></div></section>
+</main>
+<div id="v-comparar">
+<header class="band sky"><div class="in">
+<div class="her"><h1>Onde é que o teu dinheiro rende mais?</h1>
+<div class="ilu cena" aria-hidden="true"><img class="base" src="/img/grafico.webp" width="396" height="352" alt=""><img class="moeda" src="/img/grafico-moeda-1.webp" width="70" height="68" alt="" style="left:15.15%;top:14.77%;width:17.68%"><img class="moeda" src="/img/grafico-moeda-2.webp" width="52" height="55" alt="" style="left:40.91%;top:7.39%;width:13.13%"><img class="moeda" src="/img/grafico-moeda-3.webp" width="58" height="57" alt="" style="left:75.51%;top:35.23%;width:14.65%"></div><div class="hc">
+<label for="valor">Quanto queres aplicar</label>
+<div class="cap"><input type="text" id="valor" class="val" inputmode="numeric" autocomplete="off"><span aria-hidden="true">Kz</span></div>
+<div class="chips" id="vals" role="group" aria-label="Valores rápidos"></div></div></div>
+</div></header>
+<main>
+<section class="band" style="padding-bottom:0"><div class="in"><div class="top">
+<div>
+<label for="tempo" class="tt">Durante quanto tempo <output id="tempo-o" for="tempo"></output></label>
+<input type="range" id="tempo" min="0" step="1">
+<div class="chips" id="hors" role="group" aria-label="Tempos rápidos"></div>
+<div class="prox" id="prox"></div>
+</div>
+<div class="best" id="best" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band" id="lista"><div class="in">
+<h2>Escolhe um banco ou vê todos</h2>
+<h3 class="gr">Os 6 maiores</h3>
+<div class="bks" id="bks" role="group" aria-label="Filtrar pelos 6 maiores bancos"></div>
+<h3 class="gr">Outros 15 bancos</h3>
+<div class="bks" id="bks2" role="group" aria-label="Filtrar por outro banco"></div>
+<button type="button" id="mb" aria-controls="bks2"></button>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in">
+<div class="cat">
+<details id="fd" open><summary class="cx">Filtros</summary><form id="filtros" role="search">
+<div><label for="q">Procurar</label><input type="text" id="q" autocomplete="off" placeholder="Banco ou depósito"></div>
+<div><label for="bk">Banco</label><select id="bk"></select></div>
+<div><label for="seg">Tipo de cliente</label><select id="seg"><option value="p">Particular</option><option value="e">Empresa</option></select></div>
+<div><label for="tmin">Taxa bruta mínima: <output id="tmin-o" for="tmin"></output></label><input type="range" id="tmin" min="0" max="20" step="0.5"></div>
+<div class="chk">
+<label><input type="checkbox" id="ref"> Permite reforços</label>
+<label><input type="checkbox" id="lev"> Permite levantar antes</label>
+<label><input type="checkbox" id="novo"> Sem exigir dinheiro ou cliente novo</label>
+</div>
+<button type="button" id="limpa">Limpar filtros</button>
+</form></details>
+<div>
+<div class="rh"><h2 id="cont" aria-live="polite"></h2><div><label for="ord">Ordenar por</label><select id="ord"><option value="g">Maior ganho</option><option value="t">Maior taxa</option><option value="d">Prazo mais curto</option><option value="m">Mínimo mais baixo</option></select></div>
+<div><label for="venc">Quando o depósito vence</label><select id="venc"><option value="r">Renovar o mesmo</option><option value="t">Renovar ou trocar</option><option value="i">Deixar parado</option></select></div></div>
+<p class="mut sm" id="sub"></p>
+<ol id="rank"></ol>
+<div style="margin-top:14px"><button id="mais"></button></div>
+</div></div>
+</div></section>
+
+<section class="band" id="lado" style="padding-top:0"><div class="in">
+<h2>Comparar lado a lado</h2>
+<p class="mut">Marca “Comparar” em até três depósitos. Sem escolha tua, mostramos os melhores de três bancos. O gráfico mostra quanto ganhas dia a dia, já sem imposto.</p>
+<svg id="cht" class="graf" role="slider" tabindex="0" aria-label="Ganho em cada dia dos depósitos escolhidos. Usa as setas para mudar de dia"></svg>
+<p class="leit" id="cht-l"></p>
+<div class="scroll"><table id="cmpt"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<div class="cf"><div><h2>Melhor taxa em cada prazo</h2>
+<p class="mut">Taxa anual bruta mais alta para o teu montante, com os filtros acima, seja qual for o tempo que escolheste.</p></div><img class="fig" src="/img/cofre.webp" width="338" height="336" alt=""></div>
+<div id="prz"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>De onde vêm os números</h2>
+<p>Lemos as páginas, os preçários e as fichas técnicas dos bancos três vezes por semana. Última leitura: <span class="ul"></span>. Se um banco não puder ser lido, fica a data anterior. Confirma sempre com o banco antes de aplicar.</p>
+<details id="fontes"><summary class="cx" id="src-n"></summary>
+<table id="src"><thead><tr><th>Depósito</th><th>Mínimo</th><th>Prazos</th><th>Observação</th></tr></thead><tbody></tbody></table></details>
+<div class="two" style="margin-top:32px">
+<div><h3 style="font-size:21px;margin-bottom:10px">Ainda por incluir</h3><ul id="falta"></ul></div>
+<div><h3 style="font-size:21px;margin-bottom:10px">Como calculamos</h3><ul>
+<li>Juros simples: capital × taxa × dias ÷ 365. Nas taxas crescentes, cada período usa a sua taxa.</li>
+<li>Descontamos 10% de Imposto sobre a Aplicação de Capitais, retido pelo banco.</li>
+<li>“Renovar” junta o juro líquido ao capital e repete o mesmo depósito à mesma taxa. Para vários anos, é uma projecção. As ofertas para dinheiro ou cliente novo só se repetem se o banco as renovar.</li>
+<li>Não contamos comissões da conta, nem o que possas ganhar ao reaplicar juros pagos antes do vencimento.</li>
+<li>Inflação homóloga de {{inflacao}} em {{inflacaoMes}}, <a href="{{inflacaoFonte}}">segundo o {{inflacaoNome}}</a>.</li>
+</ul></div>
+</div>
+</div></section>
+</main>
+<div id="cb" role="region" aria-label="Depósitos escolhidos" hidden><span id="cb-n"></span><button type="button" id="cb-x">Limpar</button><button type="button" class="go" id="cb-v">Comparar</button></div>
+</div>
+
+{{rodape}}

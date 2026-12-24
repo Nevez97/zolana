@@ -1,1 +1,45 @@
-# zolana
+# Zolana
+
+Comparador e simulador de depósitos a prazo em Angola.
+
+## Como funciona
+
+| Pasta | O que tem |
+| --- | --- |
+| `dados/` | Depósitos, bancos, inflação e histórico de taxas. É a única fonte do site. |
+| `src/` | Ecrãs, estilo e motor de cálculo. |
+| `robo/` | Rotina que lê os sites dos bancos. |
+| `construir.mjs` | Junta tudo e gera o site em `dist/`. |
+
+```
+npm ci
+npm test
+npm run ver              # http://localhost:4173
+node robo/correr.mjs --ensaio   # lê os bancos sem gravar nada
+```
+
+## Actualização automática
+
+`.github/workflows/taxas.yml` corre à segunda, quarta e sexta, às 6h17 de Luanda.
+
+1. Lê a fonte de cada depósito.
+2. Se as taxas são as mesmas, actualiza a data de leitura.
+3. Se só mudou uma taxa e o resto do trecho é igual, aplica-a e regista-a em `dados/historico.json`.
+4. Em qualquer outro caso mantém a taxa antiga, mostra "taxa em revisão" no site e abre um aviso em Issues.
+5. Corre os testes. Se falharem, não grava nada.
+
+Alguns bancos recusam leituras automáticas ou publicam PDF em imagem. Esses aparecem em `robo/relatorio.md` como "sem leitura automática" e precisam de leitura assistida.
+
+## Corrigir uma taxa à mão
+
+Em `dados/depositos.json`, muda `tx` (prazo em dias e taxa anual bruta), põe a data de hoje em `lido`, apaga `"rever":true` se existir e acrescenta a mudança a `dados/historico.json`.
+
+## Pôr no ar
+
+O alojamento é a Cloudflare, ligada a este repositório: cada gravação no ramo principal actualiza o site.
+
+1. Cloudflare, Workers & Pages, Create application, GitHub, escolher `zolana`.
+2. Nome `zolana`, Build command `npm run build`, Deploy command `npx wrangler deploy`.
+3. Pôr o endereço final em `config.json`.
+
+`"indexar": false` impede o Google de mostrar o site. Muda para `true` no lançamento.

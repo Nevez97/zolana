@@ -1,0 +1,5 @@
+// Servidor local para ver o site: npm run ver
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';
+const D=path.join(import.meta.dirname,'dist'),T={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',json:'application/json',webp:'image/webp',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',xml:'application/xml',txt:'text/plain',webmanifest:'application/manifest+json'};
+const csp=fs.readFileSync(path.join(D,'_headers'),'utf8').match(/Content-Security-Policy: (.*)/)[1];
+http.createServer((q,r)=>{let p=path.normalize(decodeURIComponent(new URL(q.url,'http://x').pathname)),f=path.join(D,p),c=200;if(f.startsWith(D)&&fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!f.startsWith(D)||!fs.existsSync(f)){f=path.join(D,'404.html');c=404}r.writeHead(c,{'Content-Type':T[path.extname(f).slice(1)]||'application/octet-stream','Content-Security-Policy':csp});fs.createReadStream(f).pipe(r)}).listen(process.env.PORT||4173,'127.0.0.1',()=>console.log('http://localhost:'+(process.env.PORT||4173)));
