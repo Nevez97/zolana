@@ -15,7 +15,7 @@ const pc=v=>v.toLocaleString('pt-PT',{maximumFractionDigits:2})+'%',kz=v=>Math.r
 
 // Ficheiros com o resumo no nome podem ficar guardados no navegador para sempre
 for(const [n,f] of [['inter','inter/files/inter-latin-wght-normal.woff2'],['outfit','outfit/files/outfit-latin-wght-normal.woff2']]){fs.mkdirSync(path.join(D,'fontes'),{recursive:true});fs.copyFileSync(path.join(RAIZ,'node_modules/@fontsource-variable',f),path.join(D,'fontes',n+'.woff2'))}
-const css=le('src/estilo.css'),app=le('src/motor.js')+le('src/app.js'),gsap=le('node_modules/gsap/dist/gsap.min.js').replace(/\n\/\/# sourceMappingURL.*/,''),mov=le('src/movimento.js');
+const css=le('src/estilo.css'),app=['motor','app','posicoes','carteira'].map(f=>le(`src/${f}.js`)).join('\n'),gsap=le('node_modules/gsap/dist/gsap.min.js').replace(/\n\/\/# sourceMappingURL.*/,''),mov=le('src/movimento.js');
 const F={css:`/a/estilo.${resumo(css)}.css`,app:`/a/app.${resumo(app)}.js`,gsap:`/a/gsap.${resumo(gsap)}.js`,mov:`/a/movimento.${resumo(mov)}.js`};
 poe(F.css,css);poe(F.app,app);poe(F.gsap,gsap);poe(F.mov,mov);
 // Botão do tema nas páginas de texto (na aplicação é app.js que trata dele)
@@ -49,15 +49,15 @@ ${fim}
 </body>
 </html>
 `)}
-const T0='Zolana: onde o teu dinheiro rende mais',T1='Simulador de depósitos a prazo | Zolana',nB=new Set(depositos.map(o=>o.b)).size;
+const T0='Zolana: onde o teu dinheiro rende mais',T1='Simulador de depósitos a prazo | Zolana',T2='Carteira | Zolana',nB=new Set(depositos.map(o=>o.b)).size;
 const infl={inflacao:pc(geral.inflacao.valor),inflacaoMes:geral.inflacao.mes,inflacaoFonte:geral.inflacao.fonte,inflacaoNome:geral.inflacao.nome};
-let corpo=le('src/corpo.html').replace('{{topo}}',()=>topo).replace('{{rodape}}',()=>rodape).replace(/\{\{(\w+)\}\}/g,(m,k)=>esc(infl[k]??m));
+let corpo=le('src/corpo.html').replace('{{topo}}',()=>topo).replace('{{carteira}}',()=>le('src/carteira.html')).replace('{{rodape}}',()=>rodape).replace(/\{\{(\w+)\}\}/g,(m,k)=>esc(infl[k]??m));
 const fimApp=`<script>${dadosJs}</script>\n<script src="${F.app}"></script>\n<script src="${F.gsap}"></script>\n<script src="${F.mov}"></script>`;
-const at=` data-t-inicio="${T0}" data-t-sim="${T1}"`;
+const at=` data-t-inicio="${T0}" data-t-sim="${T1}" data-t-cart="${T2}"`;
 pagina({url:'/',titulo:T0,desc:`Compara ${depositos.length} depósitos a prazo em kwanzas de ${nB} bancos de Angola. Indica o valor e o tempo e vê quanto ganhas, já sem imposto.`,corpo,fim:fimApp,attr:at});
-const mostraSim=corpo.replace('<main id="v-simular" hidden>','<main id="v-simular">').replace('<div id="v-comparar">','<div id="v-comparar" hidden>');
-if(mostraSim===corpo)throw new Error('o corpo da página mudou: rever os ecrãs');
-pagina({url:'/simulador/',titulo:T1,desc:'Escolhe o banco, o valor e o tempo e vê quanto rende o teu depósito a prazo em Angola, com imposto e renovações.',corpo:mostraSim,fim:fimApp,attr:at});
+const so=v=>{const a=`<main id="${v}" hidden>`,b='<div id="v-comparar">';if(!corpo.includes(a)||!corpo.includes(b))throw new Error('o corpo da página mudou: rever os ecrãs');return corpo.replace(a,`<main id="${v}">`).replace(b,'<div id="v-comparar" hidden>')};
+pagina({url:'/simulador/',titulo:T1,desc:'Escolhe o banco, o valor e o tempo e vê quanto rende o teu depósito a prazo em Angola, com imposto e renovações.',corpo:so('v-simular'),fim:fimApp,attr:at});
+pagina({url:'/carteira/',titulo:T2,desc:'Guarda os teus depósitos a prazo e vê quanto ganhaste, o que está em curso e o que está a vencer. Os valores ficam encriptados.',corpo:so('v-carteira'),fim:fimApp,attr:at});
 
 // Páginas de texto
 const fimT=`<script src="${FT}"></script>`;
@@ -71,7 +71,7 @@ for(const b of geral.bancos){
 }
 texto({url:'/bancos/',titulo:'Bancos com depósitos a prazo em Angola | Zolana',desc:`Os ${geral.bancos.length} bancos de Angola e os depósitos a prazo que anunciam.`,cab:'<h1>Bancos</h1>',corpo:`<ul class="lb">${geral.bancos.map(b=>{const n=depositos.filter(o=>o.b===b.nome).length;return`<li><a href="/bancos/${b.slug}/"><span class="bi"><img src="${b.simbolo}" alt=""></span><span><b>${esc(b.nome)}</b><span class="sm mut">${n?n+(n===1?' depósito':' depósitos'):semDep(b)}</span></span></a></li>`}).join('')}</ul>`});
 texto({url:'/alteracoes/',titulo:'Alterações de taxas | Zolana',desc:'Mudanças nas taxas dos depósitos a prazo em Angola, por data.',cab:'<h1>Alterações de taxas</h1>',corpo:hist.length?`<p class="mut">A data é a do dia em que registámos a mudança. O banco pode ter mudado a taxa antes.</p><div class="scroll"><table><thead><tr><th>Data</th><th>Depósito</th><th>Antes</th><th>Agora</th></tr></thead><tbody>${[...hist].reverse().slice(0,300).map(h=>`<tr><td>${data(h.data)}</td><td>${esc(h.banco)}, ${esc(h.nome)}</td><td>${h.de==null?'':pc(h.de)}</td><td>${h.para==null?'':pc(h.para)}</td></tr>`).join('')}</tbody></table></div>`:'<p>Ainda não registámos nenhuma alteração. Começámos a guardar o histórico a 24/12/2026.</p>'});
-texto({url:'/privacidade/',titulo:'Privacidade | Zolana',desc:'Que dados a Zolana guarda.',cab:'<h1>Privacidade</h1>',corpo:'<p>Não pedimos conta, nome nem contacto. Não usamos cookies nem ferramentas de publicidade.</p><p>O valor, o tempo e os filtros que escolhes ficam guardados só no teu navegador, para os encontrares na visita seguinte. Podes apagá-los nas definições do navegador.</p><p>Os cálculos são feitos no teu aparelho. O valor que simulas não é enviado para nós. A empresa que aloja o site recebe os dados técnicos normais de qualquer visita, como o endereço IP.</p>'});
+texto({url:'/privacidade/',titulo:'Privacidade | Zolana',desc:'Que dados a Zolana guarda.',cab:'<h1>Privacidade</h1>',corpo:'<p>Para comparar e simular não precisas de conta. Não usamos ferramentas de publicidade.</p><p>O valor, o tempo e os filtros que escolhes ficam guardados só no teu navegador, para os encontrares na visita seguinte. Podes apagá-los nas definições do navegador.</p><p>Os cálculos são feitos no teu aparelho. O valor que simulas não é enviado para nós. A empresa que aloja o site recebe os dados técnicos normais de qualquer visita, como o endereço IP.</p><h2>Se usares a Carteira</h2><p>Entras com a tua conta Google ou Microsoft, que nos confirma quem és e nos indica o teu e-mail. Não recebemos a tua senha nem temos acesso às tuas mensagens.</p><p>Os depósitos que acrescentas são encriptados antes de ficarem na nossa base de dados, com uma chave diferente para cada conta, guardada fora da base de dados. Só aparecem a quem entra com a tua conta. Quem gere a Zolana tem acesso técnico à chave, mas só a usamos para te mostrar a tua Carteira.</p><p>Na base de dados ficam esse conteúdo encriptado, um código que identifica a tua conta, as sessões abertas e a data da última mudança. O teu nome e o teu e-mail não ficam lá: o e-mail fica só num cookie do teu navegador.</p><p>Usamos dois cookies, só para a entrada: um dura 10 minutos, enquanto entras, e o outro mantém a sessão até 14 dias. Podes apagar tudo quando quiseres, na Carteira, no botão “Apagar tudo”.</p>'});
 texto({url:'/404/',titulo:'Página não encontrada | Zolana',desc:'Esta página não existe.',cab:'<h1>Esta página não existe</h1>',corpo:'<p>O endereço pode ter mudado.</p><a class="cta" href="/">Ver os depósitos</a>'});
 fs.renameSync(path.join(D,'404/index.html'),path.join(D,'404.html'));fs.rmdirSync(path.join(D,'404'));urls.splice(urls.indexOf('/404/'),1);
 

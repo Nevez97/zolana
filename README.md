@@ -47,3 +47,17 @@ O alojamento é a Cloudflare, ligada a este repositório: cada gravação no ram
 3. Pôr o endereço final em `config.json`.
 
 `"indexar": false` impede o Google de mostrar o site. Muda para `true` no lançamento.
+
+## Carteira e login
+
+O servidor (`servidor/index.js`) só responde em `/conta/*`. Trata do login com Google e Microsoft e guarda as Carteiras encriptadas (AES-256-GCM, uma chave por conta) na base de dados D1 `zolana-carteira`, criada na primeira publicação.
+
+Precisa destes segredos no painel da Cloudflare (Workers > zolana > Settings > Variables and Secrets). Nunca os ponhas no repositório.
+
+| Segredo | O que é |
+|---|---|
+| `CARTEIRA_CHAVE` | Texto ao acaso com pelo menos 32 caracteres. Guarda uma cópia: se se perder ou mudar, as Carteiras deixam de abrir |
+| `GOOGLE_ID`, `GOOGLE_SEGREDO` | Cliente OAuth do Google, com o endereço de retorno `https://zolana.nevesfpk.workers.dev/conta/volta/google` |
+| `MICROSOFT_ID`, `MICROSOFT_SEGREDO` | Registo na Microsoft, com `https://zolana.nevesfpk.workers.dev/conta/volta/microsoft` |
+
+Cada botão de entrada só aparece quando as suas chaves e a `CARTEIRA_CHAVE` existem. Para experimentar no computador: põe os mesmos nomes em `.dev.vars` e corre `npm run build && npx wrangler dev`.

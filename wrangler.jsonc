@@ -1,8 +1,13 @@
 {
-  // Alojamento na Cloudflare: só ficheiros, sem servidor
+  // Alojamento na Cloudflare: ficheiros em dist/ e, só em /conta/*, o servidor da Carteira
   "name": "zolana",
+  "main": "servidor/index.js",
   "workers_dev": true,
   "preview_urls": false,
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+  "assets": { "directory": "./dist", "not_found_handling": "404-page", "run_worker_first": ["/conta/*"] },
+  // Sem database_id: a primeira publicação cria a base de dados e as seguintes usam a mesma
+  "d1_databases": [{ "binding": "DB", "database_name": "zolana-carteira" }],
+  // Segredos postos no painel da Cloudflare, nunca aqui: CARTEIRA_CHAVE, GOOGLE_ID, GOOGLE_SEGREDO, MICROSOFT_ID, MICROSOFT_SEGREDO
+  "observability": { "enabled": true }
 }
