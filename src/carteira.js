@@ -8,21 +8,23 @@ const MESC=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','d
 const ENTRADA={cancelada:'Cancelaste a entrada. Podes tentar outra vez.',expirou:'O pedido de entrada expirou. Tenta outra vez.',falhou:'Não foi possível entrar. Tenta outra vez daqui a pouco.'};
 // ecra: carrega | entrar | painel
 let E={ecra:'carrega',forn:[],conta:null,versao:0,dados:null,demo:false,aviso:'',per:'ano',hist:false},pre=null,visto=false;
-const naCarteira=()=>location.pathname.startsWith('/carteira');
+const em=p=>location.pathname.startsWith(p),ir=p=>dispatchEvent(new CustomEvent('zolana:ir',{detail:p}));
 const pede=async(p,m='GET',c)=>{const r=await fetch('/conta/'+p,{method:m,cache:'no-store',...(c?{headers:{'Content-Type':'application/json'},body:JSON.stringify(c)}:{})});let j={};try{j=await r.json()}catch{}return{s:r.status,j}};
 const fechaTudo=()=>Object.assign(E,{dados:null,demo:false,conta:null,versao:0});
 
 async function carrega(){
   visto=true;
-  const m=/entrada=(\w+)/.exec(location.hash);if(m){E.aviso=ENTRADA[m[1]]||ENTRADA.falhou;history.replaceState(null,'',location.pathname)}
+  const m=/entrada=(\w+)/.exec(location.hash);let av='';if(m){av=ENTRADA[m[1]]||ENTRADA.falhou;history.replaceState(null,'',location.pathname)}
   try{
     const {s,j}=await pede('eu');
     if(s!==200)throw 0;
-    E.forn=j.fornecedores;E.conta=j.conta;
-    if(!E.conta){E.ecra='entrar';return desenha()}
+    E.forn=j.fornecedores;E.conta=j.conta;ENTROU.poe(j.conta?14*86400:0);
+    if(!E.conta){E.ecra='entrar';entrada(av);return desenha()}
+    // Com sessão aberta não há nada a fazer na entrada. Se vinha guardar um depósito do simulador, continua na Carteira
+    if(em('/entrar'))ir('/');if(pre&&!em('/carteira'))ir('/carteira/');topo();
     const c=await pede('carteira');if(c.s!==200)throw 0;
-    E.versao=c.j.versao;E.dados=c.j.dados;return vaiPara('painel',E.aviso);
-  }catch{E.ecra='entrar';if(E.forn.length)E.aviso='Não conseguimos ligar à tua conta. Verifica a internet e recarrega a página.'}
+    E.versao=c.j.versao;E.dados=c.j.dados;return vaiPara('painel');
+  }catch{E.ecra='entrar';E.aviso='Não conseguimos ligar à tua conta. Verifica a internet e recarrega a página.';entrada(E.aviso)}
   desenha();
 }
 // Grava a Carteira; o servidor encripta antes de guardar. Se falhar, o ecrã fica com o que está guardado
@@ -31,7 +33,7 @@ async function grava(novo){
   try{
     const {s,j}=await pede('carteira','PUT',{versao:E.versao,dados:novo});
     if(s===200){Object.assign(E,{versao:j.versao,dados:novo});return true}
-    if(s===401){fechaTudo();vaiPara('entrar','A tua sessão terminou. Entra outra vez. A última mudança não ficou guardada.');return false}
+    if(s===401){fechaTudo();porta('A tua sessão terminou. Entra outra vez. A última mudança não ficou guardada.');return false}
     if(s===409){
       const c=await pede('carteira');if(c.s!==200)throw 0;
       E.versao=c.j.versao;E.dados=c.j.dados;if($('k-d').open)$('k-d').close();
@@ -44,7 +46,7 @@ const logo={google:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#428
 const aviso=()=>E.aviso?`<p class="k-av" role="alert">${esc(E.aviso)}</p>`:'',folha=(t,c)=>`<section class="band"><div class="in"><div class="k-f">${aviso()}<h2>${t}</h2>${c}</div></div></section>`;
 const T={
   carrega:()=>['A abrir…','<section class="band"><div class="in"><p class="mut">A abrir a Carteira…</p></div></section>'],
-  entrar:()=>['Segue os teus depósitos a prazo num só sítio.',folha('Entra com o teu e-mail',`${E.forn.length?`<p class="mut">Não crias uma conta nova: usas a que já tens. Entra sempre com a mesma.</p><div class="k-fo">${E.forn.map(f=>`<a class="k-en" href="/conta/entrar/${f}">${logo[f]}<span>Entrar com ${FORN[f][0]}<small>${FORN[f][1]}</small></span></a>`).join('')}</div>`:'<p class="mut">O login com Gmail e Hotmail está quase pronto. Entretanto, podes ver como funciona.</p>'}<button type="button" class="${E.forn.length?'lnk seta':'cta'}" data-k="demo">Ver um exemplo</button>`)+`<section class="band soft"><div class="in"><h2>O que encontras na Carteira</h2><ul class="k-li"><li><b>O que tens em curso</b>Quanto aplicaste, quanto já rendeu e quando vence.</li><li><b>Quanto ganhaste</b>Por mês, por ano, no total e em cada banco.</li><li><b>Valores protegidos</b>Ficam encriptados na base de dados e só aparecem quando entras com a tua conta.</li></ul></div></section>`],
+  entrar:()=>['Segue os teus depósitos a prazo num só sítio.',folha('Entra para guardares os teus depósitos',`<p class="mut">Usas a conta de e-mail que já tens. Se preferires, vê primeiro como fica.</p><div class="chips"><button type="button" data-k="entrar" aria-pressed="true">Entrar</button><button type="button" data-k="demo">Ver um exemplo</button></div>`)+`<section class="band soft"><div class="in"><h2>O que encontras na Carteira</h2><ul class="k-li"><li><b>O que tens em curso</b>Quanto aplicaste, quanto já rendeu e quando vence.</li><li><b>Quanto ganhaste</b>Por mês, por ano, no total e em cada banco.</li><li><b>Valores protegidos</b>Ficam encriptados na base de dados e só aparecem quando entras com a tua conta.</li></ul></div></section>`],
   painel
 };
 function painel(){
@@ -84,11 +86,19 @@ function melhor(x){
   return m&&m.ganho>y*1.01?`<span class="k-me">Se renovares igual, ganhas ${kz(y)} em ${x.p.d} dias. No ${esc(m.o.b)}, o ${esc(m.o.n)} dá ${kz(m.ganho)} no mesmo tempo.</span>`:'';
 }
 const conta=()=>E.demo?'':`<section class="band soft"><div class="in"><h2>Conta e segurança</h2><p class="mut">Entraste com ${esc(E.conta.email)}. Os teus depósitos ficam encriptados na base de dados. Num aparelho partilhado, sai da conta no fim.</p><div class="chips"><button type="button" data-k="csv">Descarregar os meus dados</button><button type="button" data-k="sair">Sair da conta</button><button type="button" data-k="apagar">Apagar tudo</button></div></div></section>`;
+// Página de entrada
+function entrada(av=''){
+  $('e-av').textContent=av;
+  $('e-f').innerHTML=E.forn.map(f=>`<a class="k-en" href="/conta/entrar/${f}">${logo[f]}<span>Entrar com ${FORN[f][0]}</span></a>`).join('');
+}
+function topo(){const c=$('conta'),e=E.conta?.email;c.pathname=e?'/carteira/':'/entrar/';c.classList.toggle('on',!!e);c.textContent=e?[...e][0].toUpperCase():'Entrar';if(e){c.title=e;c.setAttribute('aria-label',`A tua conta, ${e}`)}else{c.removeAttribute('title');c.removeAttribute('aria-label')}}
+const porta=av=>{E.ecra='entrar';E.aviso='';if($('k-d').open)$('k-d').close();desenha();topo();entrada(av);ir('/entrar/')};
+$('e-sem').addEventListener('click',()=>{try{sessionStorage.setItem('zolana-sem','1');sessionStorage.removeItem('zolana-pre')}catch{}pre=null;history.replaceState(null,'','/');ir('/')});
 function desenha(foco){
   const [a,b]=T[E.ecra]();$('k-topo').innerHTML=E.ecra==='painel'?a:`<p>${a}</p>`;$('k-c').innerHTML=b;
   if(foco){scrollTo({top:0});($('k-h1')).focus({preventScroll:true})}
 }
-const vaiPara=(e,av='')=>{E.ecra=e;E.aviso=av;if($('k-d').open)$('k-d').close();desenha(true);if(e==='painel'&&pre){const p=pre;pre=null;formulario(null,p)}};
+const vaiPara=(e,av='')=>{E.ecra=e;E.aviso=av;if($('k-d').open)$('k-d').close();desenha(em('/carteira'));if(e==='painel'&&pre){const p=pre;pre=null;formulario(null,p)}};
 const erro=t=>{const e=$('k-er');if(e)e.textContent=t};
 
 // Janela
@@ -167,8 +177,9 @@ const FORMS={
   guardar:guarda,
   levantei:async f=>{const p=E.dados.deps.find(p=>p.id===f.dataset.i),d=$('l-d').value;if(!d||d<=p.ini||diaDe(d)>hojeN())return erro('Indica um dia depois do início e até hoje.');if(await grava({deps:E.dados.deps.map(x=>x===p?{...p,fim:d,rec:lerK('l-j')}:x)}))fim()}
 };
-const sai=async p=>{try{const {s}=await pede(p,'POST',{});if(s!==200&&s!==401)throw 0;fechaTudo();vaiPara('entrar',p==='apagar'?'A tua Carteira foi apagada.':'')}catch{$('k-d').close();E.aviso='Não foi possível. Verifica a internet e tenta outra vez.';desenha()}};
+const sai=async p=>{try{const {s}=await pede(p,'POST',{});if(s!==200&&s!==401)throw 0;fechaTudo();porta(p==='apagar'?'A tua Carteira foi apagada.':'')}catch{$('k-d').close();E.aviso='Não foi possível. Verifica a internet e tenta outra vez.';desenha()}};
 const ACC={
+  entrar:()=>ir('/entrar/'),
   demo:()=>{E.demo=true;E.dados=exemplo();vaiPara('painel')},
   fimdemo:()=>{fechaTudo();vaiPara('entrar')},
   novo:()=>formulario(),editar:p=>formulario(p),parar,agenda,csv,fecha:()=>$('k-d').close(),
@@ -191,5 +202,6 @@ addEventListener('pageshow',e=>{if(e.persisted&&E.dados&&!E.demo){fechaTudo();E.
 try{pre=JSON.parse(sessionStorage.getItem('zolana-pre')||'null')}catch{}
 addEventListener('zolana:guardar',e=>{pre=e.detail;if(E.ecra==='painel'&&E.dados){pre=null;formulario(null,e.detail)}else try{sessionStorage.setItem('zolana-pre',JSON.stringify(pre))}catch{}});
 $('k-d').addEventListener('close',()=>{try{sessionStorage.removeItem('zolana-pre')}catch{}});
-const ecra=()=>{if(naCarteira()&&!visto)carrega()};addEventListener('zolana:ecra',ecra);ecra();
+// A sessão só se confirma quando faz falta: na Carteira, na entrada ou se este navegador já entrou
+const ecra=()=>{if(!visto&&(em('/carteira')||em('/entrar')||ENTROU.sim()))carrega()};addEventListener('zolana:ecra',ecra);ecra();
 }

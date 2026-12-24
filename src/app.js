@@ -164,13 +164,13 @@ $('q-t').addEventListener('input',e=>{Q.t=Math.min(Math.max(lerN(e.target.value)
 for(const i of['q-v','q-n','q-t'])$(i).addEventListener('blur',()=>setTimeout(sim));
 for(const [i,k] of[['q-b','b'],['q-un','u'],['q-o','o'],['q-s','s'],['q-r','r']])$(i).addEventListener('change',e=>{Q[k]=e.target.value;if(k==='b'||k==='s')Q.o='';if(k==='u')Q.n=Math.min(Q.n,{d:3650,m:120,a:10}[Q.u]);sim()});
 $('q-alt').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){Q.o=b.dataset.o;sim();scrollTo({top:0})}});
-// Três endereços, a mesma página: /, /simulador/ e /carteira/. Mudar de ecrã não recarrega.
-const VISTAS={'/simulador':['v-simular','tSim'],'/carteira':['v-carteira','tCart']},vista=()=>VISTAS[location.pathname.replace(/\/+$/,'')]||['v-comparar','tInicio'];
-function rota(){const [v,t]=vista();for(const i of['v-comparar','v-simular','v-carteira'])$(i).hidden=i!==v;document.title=document.body.dataset[t];$('cb').classList.toggle('fora',v!=='v-comparar');document.querySelectorAll('nav a').forEach(a=>a.pathname.replace(/\/+$/,'')===location.pathname.replace(/\/+$/,'')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo({top:0})}
+// Quatro endereços, a mesma página: /, /simulador/, /carteira/ e /entrar/. Mudar de ecrã não recarrega.
+const VISTAS={'/simulador':['v-simular','tSim'],'/carteira':['v-carteira','tCart'],'/entrar':['v-entrar','tEnt']},vista=()=>VISTAS[location.pathname.replace(/\/+$/,'')]||['v-comparar','tInicio'];
+function rota(){const [v,t]=vista();for(const i of['v-comparar','v-simular','v-carteira','v-entrar'])$(i).hidden=i!==v;document.documentElement.classList.toggle('ent',v==='v-entrar');document.title=document.body.dataset[t];$('cb').classList.toggle('fora',v!=='v-comparar');document.querySelectorAll('nav a').forEach(a=>a.pathname.replace(/\/+$/,'')===location.pathname.replace(/\/+$/,'')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo({top:0})}
 const foco=()=>{const t=document.querySelector(`#${vista()[0]} h1`);t.tabIndex=-1;t.focus({preventScroll:true})};
 const mostra=()=>{rota();foco();dispatchEvent(new Event('zolana:ecra'))};
 const vai=p=>{if(location.pathname!==p)history.pushState(null,'',p);mostra()};
-addEventListener('popstate',mostra);
+addEventListener('popstate',mostra);addEventListener('zolana:ir',e=>vai(e.detail));
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-ecra]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();vai(a.pathname)});
 document.querySelector('.salta').addEventListener('click',e=>{e.preventDefault();foco();scrollTo({top:0})});
 let bkT=false;const bancos=()=>{const n=OUTROS.indexOf(S.bk)>7,a=bkT||n;$('bks2').classList.toggle('tudo',a);$('mb').textContent=a?'Mostrar menos bancos':`Mostrar os ${OUTROS.length} bancos`;$('mb').setAttribute('aria-expanded',a);$('mb').hidden=n};

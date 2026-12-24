@@ -20,6 +20,8 @@ const agora=()=>Math.floor(Date.now()/1000);
 const CAB={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 const json=(o,status=200,mais={})=>new Response(JSON.stringify(o),{status,headers:{...CAB,'Content-Type':'application/json; charset=utf-8',...mais}});
 const bolo=(n,v,s)=>`${n}=${v}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${s}`;
+// Sem dados: só diz à página, neste navegador, que já não precisa de mostrar a entrada
+const marca=s=>`zolana-entrou=1; Path=/; Secure; SameSite=Lax; Max-Age=${s}`;
 const bolos=r=>Object.fromEntries((r.headers.get('Cookie')||'').split(/;\s*/).filter(Boolean).map(c=>{const i=c.indexOf('=');return[c.slice(0,i),c.slice(i+1)]}));
 const volta=(para,...cs)=>{const h=new Headers({...CAB,Location:para});for(const c of cs)h.append('Set-Cookie',c);return new Response(null,{status:302,headers:h})};
 const ligados=env=>env.DB&&env.CARTEIRA_CHAVE?.length>=32?Object.keys(FORNECEDORES).filter(f=>env[FORNECEDORES[f].chave+'_ID']&&env[FORNECEDORES[f].chave+'_SEGREDO']):[];
@@ -40,7 +42,7 @@ async function entrar(f,url,env){
   return volta(u.href,bolo(ENTRADA,[f,estado,nonce,prova].join('.'),600));
 }
 async function regressar(f,url,req,env){
-  const F=FORNECEDORES[f],falha=m=>volta('/carteira/#entrada='+m,bolo(ENTRADA,'',0));
+  const F=FORNECEDORES[f],falha=m=>volta('/entrar/#entrada='+m,bolo(ENTRADA,'',0));
   const [g,estado,nonce,prova]=(bolos(req)[ENTRADA]||'').split('.'),q=url.searchParams;
   if(q.get('error'))return falha(q.get('error')==='access_denied'?'cancelada':'falhou');
   if(g!==f||!estado||q.get('state')!==estado||!q.get('code'))return falha('expirou');
@@ -56,7 +58,7 @@ async function regressar(f,url,req,env){
     env.DB.prepare('DELETE FROM sessoes WHERE expira<=?').bind(agora()),
     env.DB.prepare('INSERT INTO sessoes (resumo,conta,expira) VALUES (?,?,?)').bind(await resumo(t),conta,agora()+DIAS*86400)
   ]);
-  return volta('/carteira/',bolo(ENTRADA,'',0),bolo(SESSAO,`${t}.${b64(new TextEncoder().encode(email))}`,DIAS*86400));
+  return volta('/',bolo(ENTRADA,'',0),bolo(SESSAO,`${t}.${b64(new TextEncoder().encode(email))}`,DIAS*86400),marca(DIAS*86400));
 }
 // Encriptação AES-256-GCM. A conta entra na chave e como dado autenticado: o conteúdo de uma conta não abre noutra
 const T=new TextEncoder();
@@ -89,18 +91,19 @@ async function guardar(req,env,s){
     :await env.DB.prepare('UPDATE carteiras SET conteudo=?,versao=versao+1,mudada=? WHERE conta=? AND versao=?').bind(c,agora(),s.conta,p.versao).run();
   return r.meta.changes?json({versao:p.versao+1}):json({erro:'mudou'},409);
 }
+const fecha=()=>{const r=json({});r.headers.append('Set-Cookie',bolo(SESSAO,'',0));r.headers.append('Set-Cookie',marca(0));return r};
 async function responder(req,env){
   const url=new URL(req.url),p=url.pathname.replace(/\/+$/,''),m=req.method,L=ligados(env);
   const e=/^\/conta\/(entrar|volta)\/(\w+)$/.exec(p);
-  if(e&&m==='GET')return !L.includes(e[2])?volta('/carteira/#entrada=falhou'):e[1]==='entrar'?entrar(e[2],url,env):regressar(e[2],url,req,env);
+  if(e&&m==='GET')return !L.includes(e[2])?volta('/entrar/#entrada=falhou'):e[1]==='entrar'?entrar(e[2],url,env):regressar(e[2],url,req,env);
   if(m!=='GET'&&req.headers.get('Origin')!==url.origin)return json({erro:'origem'},403);
   const s=await sessao(req,env).catch(x=>{if(/no such table/.test(x.message))return null;throw x});
   if(p==='/conta/eu'&&m==='GET')return json({fornecedores:L,conta:s&&{email:s.email}});
   if(!s)return json({erro:'sessao'},401);
   if(p==='/conta/carteira'&&m==='GET'){const c=await env.DB.prepare('SELECT versao,conteudo FROM carteiras WHERE conta=?').bind(s.conta).first();return json(c?{versao:c.versao,dados:await desencripta(env,s.conta,c.conteudo)}:{versao:0,dados:{deps:[]}})}
   if(p==='/conta/carteira'&&m==='PUT')return guardar(req,env,s);
-  if(p==='/conta/sair'&&m==='POST'){await env.DB.prepare('DELETE FROM sessoes WHERE resumo=?').bind(await resumo(s.token)).run();return json({},200,{'Set-Cookie':bolo(SESSAO,'',0)})}
-  if(p==='/conta/apagar'&&m==='POST'){await env.DB.batch([env.DB.prepare('DELETE FROM carteiras WHERE conta=?').bind(s.conta),env.DB.prepare('DELETE FROM sessoes WHERE conta=?').bind(s.conta)]);return json({},200,{'Set-Cookie':bolo(SESSAO,'',0)})}
+  if(p==='/conta/sair'&&m==='POST'){await env.DB.prepare('DELETE FROM sessoes WHERE resumo=?').bind(await resumo(s.token)).run();return fecha()}
+  if(p==='/conta/apagar'&&m==='POST'){await env.DB.batch([env.DB.prepare('DELETE FROM carteiras WHERE conta=?').bind(s.conta),env.DB.prepare('DELETE FROM sessoes WHERE conta=?').bind(s.conta)]);return fecha()}
   return json({erro:'caminho'},404);
 }
 export default{async fetch(req,env){try{return await responder(req,env)}catch(x){console.error(x?.message);return json({erro:'servidor'},500)}}};
