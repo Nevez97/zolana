@@ -33,20 +33,21 @@
 <header class="band sky"><div class="in">
 <div class="her"><h1>Onde é que o teu dinheiro rende mais?</h1>
 <div class="ilu cena" aria-hidden="true"><img class="base" src="/img/grafico.webp" width="396" height="352" alt=""><img class="moeda" src="/img/grafico-moeda-1.webp" width="70" height="68" alt="" style="left:15.15%;top:14.77%;width:17.68%"><img class="moeda" src="/img/grafico-moeda-2.webp" width="52" height="55" alt="" style="left:40.91%;top:7.39%;width:13.13%"><img class="moeda" src="/img/grafico-moeda-3.webp" width="58" height="57" alt="" style="left:75.51%;top:35.23%;width:14.65%"></div><div class="hc">
-<label for="valor">Quanto queres aplicar</label>
+<label for="valor">Quanto tens para aplicar</label>
 <div class="cap"><input type="text" id="valor" class="val" inputmode="numeric" autocomplete="off"><span aria-hidden="true">Kz</span></div>
 <div class="chips" id="vals" role="group" aria-label="Valores rápidos"></div></div></div>
 </div></header>
 <main>
 <section class="band" style="padding-bottom:0"><div class="in"><div class="top">
 <div>
-<label for="tempo" class="tt">Durante quanto tempo <output id="tempo-o" for="tempo"></output></label>
+<label for="tempo" class="tt">Quando precisas do dinheiro? <output id="tempo-o" for="tempo"></output></label>
 <input type="range" id="tempo" min="0" step="1">
 <div class="chips" id="hors" role="group" aria-label="Tempos rápidos"></div>
-<div class="prox" id="prox"></div>
+<div id="w-pr" class="sn"><span class="tt" id="pr-l">És cliente Premium de algum banco?</span><div class="chips" role="group" aria-labelledby="pr-l"><button type="button" data-pr="0">Não</button><button type="button" data-pr="1">Sim</button></div><p class="sm mut">Alguns depósitos só estão abertos a esses clientes.</p></div>
 </div>
 <div class="best" id="best" aria-live="polite"></div>
 </div>
+<div class="prox" id="prox"></div>
 </div></section>
 
 <section class="band" id="lista"><div class="in">
@@ -90,7 +91,7 @@
 
 <section class="band" style="padding-top:0"><div class="in">
 <div class="cf"><div><h2>Melhor taxa em cada prazo</h2>
-<p class="mut">Taxa anual bruta mais alta para o teu montante, com os filtros acima, seja qual for o tempo que escolheste.</p></div><img class="fig" src="/img/cofre.webp" width="338" height="336" alt=""></div>
+<p class="mut">Taxa anual bruta mais alta, entre as confirmadas, para o teu montante, com os filtros acima, seja qual for o tempo que escolheste.</p></div><img class="fig" src="/img/cofre.webp" width="338" height="336" alt=""></div>
 <div id="prz"></div>
 </div></section>
 
@@ -105,6 +106,7 @@
 <li>Juros simples: capital × taxa × dias ÷ 365. Nas taxas crescentes, cada período usa a sua taxa.</li>
 <li>Descontamos 10% de Imposto sobre a Aplicação de Capitais, retido pelo banco.</li>
 <li>“Renovar” junta o juro líquido ao capital e repete o mesmo depósito à mesma taxa. Para vários anos, é uma projecção. As ofertas para dinheiro ou cliente novo só se repetem se o banco as renovar.</li>
+<li>Os 3 melhores só incluem taxas confirmadas e depósitos a que tens acesso. Ficam no fim da lista os que pedem uma condição especial e os que estão por confirmar: página do banco alterada, leitura com mais de 3 semanas ou documento com mais de 18 meses.</li>
 <li>Não contamos comissões da conta, nem o que possas ganhar ao reaplicar juros pagos antes do vencimento.</li>
 <li>Inflação homóloga de {{inflacao}} em {{inflacaoMes}}, <a href="{{inflacaoFonte}}">segundo o {{inflacaoNome}}</a>.</li>
 </ul></div>

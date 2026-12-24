@@ -2,8 +2,14 @@
 const DPS=DADOS.depositos, IAC=DADOS.imposto/100, INFL=DADOS.inflacao.valor/100, FGD=DADOS.garantia;
 const GRANDES=DADOS.bancos.filter(b=>b.grupo==='sistemico').map(b=>b.nome), OUTROS=DADOS.bancos.filter(b=>b.grupo!=='sistemico').map(b=>b.nome);
 const ULTIMA=DPS.map(o=>o.lido).sort().pop();
-// Avisos que dependem da leitura: página do banco alterada, ou taxa sem confirmação há mais de 3 semanas
-const avisos=hoje=>{for(const o of DPS){const a=o.rever?'O banco alterou a página: taxa em revisão':(new Date(hoje)-new Date(o.lido))/864e5>21?'Taxa por confirmar há mais de 3 semanas':'';if(a)o.conf=[a,o.conf].filter(Boolean).join('. ')}};
+// Data do documento, quando o aviso a indica ("Ficha de março de 2023"), em meses
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const mesDoc=o=>{const m=/(?:Ficha|Preçário) de ([a-zç]+) de (\d{4})/.exec(o.conf||'');return m&&MESES.includes(m[1])?m[2]*12+MESES.indexOf(m[1]):null};
+// Avisos que dependem do dia: página do banco alterada, taxa sem confirmação há mais de 3 semanas, ou documento com mais de 18 meses.
+// Um depósito com pc está por confirmar: aparece na lista, mas nunca à frente dos confirmados.
+const avisos=hoje=>{const H=new Date(hoje),mes=H.getFullYear()*12+H.getMonth();for(const o of DPS){const a=o.rever?'O banco alterou a página: taxa em revisão':(H-new Date(o.lido))/864e5>21?'Taxa por confirmar há mais de 3 semanas':'',m=mesDoc(o);o.pc=!!(a||o.duv||m!=null&&mes-m>18);if(a)o.conf=[a,o.conf].filter(Boolean).join('. ')}};
+// 0: aberto a esta pessoa; 1: pede uma condição que a pessoa não indicou; 2: taxa por confirmar
+const grupo=(o,premium)=>o.pc?2:o.req&&!(o.req==='premium'&&premium)?1:0;
 // tx: prazo em dias -> taxa anual bruta (%), lista de taxas por período, ou escalões [[montante mínimo, taxa],…]
 // lev: 0 não permite, 1 perde todos os juros, 2 perde os juros do período, 3 perde parte dos juros, 4 sem penalização, 5 permite, penalização por confirmar
 const LEV=['Não permite levantar antes','Levantar antes perde todos os juros','Levantar antes perde os juros do período','Levantar antes perde parte dos juros','Levantar antes sem penalização','Permite levantar antes, penalização por confirmar'];
@@ -48,7 +54,7 @@ function extracto(s){
 // Melhor depósito aberto a todos (sem exigir dinheiro novo, cliente novo ou segmento) para um capital e um número de dias
 function melhorNormal(cap,H,seg='p'){
   let m=null;
-  for(const o of DPS)if(!o.novo&&!o.rest&&o.seg.includes(seg))for(const d of Object.keys(o.tx)){const x=simular(o,+d,cap,H,true,seg);if(x&&(!m||x.ganho>m.ganho))m=x}
+  for(const o of DPS)if(!o.novo&&!o.req&&!o.pc&&o.seg.includes(seg))for(const d of Object.keys(o.tx)){const x=simular(o,+d,cap,H,true,seg);if(x&&(!m||x.ganho>m.ganho))m=x}
   return m;
 }
 function valorEm(s,x){

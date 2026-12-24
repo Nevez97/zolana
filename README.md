@@ -30,6 +30,10 @@ node robo/correr.mjs --ensaio   # lê os bancos sem gravar nada
 
 Alguns bancos recusam leituras automáticas ou publicam PDF em imagem. Esses aparecem em `robo/relatorio.md` como "sem leitura automática" e precisam de leitura assistida.
 
+Campos especiais em `dados/depositos.json`: `ur` é a fonte que o robô lê quando a página normal não serve; `req` é uma condição de acesso (`premium` ou `salario`); `duv` marca uma taxa duvidosa. Uma data em `conf` ("Ficha de março de 2023") conta para a idade do documento.
+
+Ordem no site: primeiro os depósitos confirmados e abertos à pessoa, depois os que pedem condição, no fim os que estão por confirmar (taxa em revisão, leitura com mais de 3 semanas, documento com mais de 18 meses ou `duv`).
+
 ## Corrigir uma taxa à mão
 
 Em `dados/depositos.json`, muda `tx` (prazo em dias e taxa anual bruta), põe a data de hoje em `lido`, apaga `"rever":true` se existir e acrescenta a mudança a `dados/historico.json`.

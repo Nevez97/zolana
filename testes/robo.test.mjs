@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import http from 'node:http';
-import {comparar,textoDeHtml,numeros,taxasDe,marca} from '../robo/extrair.mjs';import {permitido,ler,Ilegivel} from '../robo/ler.mjs';import {actualizar,relatorio} from '../robo/correr.mjs';
+import {comparar,textoDeHtml,numeros,taxasDe,marca} from '../robo/extrair.mjs';import {permitido,ler,juntar,Ilegivel} from '../robo/ler.mjs';import {actualizar,relatorio} from '../robo/correr.mjs';
 const tx={30:6.25,60:7.25,90:8.25,180:9,365:10.25};
 // Mesma estrutura da página do DP Atlantico
 const pag=(r,extra='')=>`<html><head><title>x</title></head><body><div>DP BFA 10% Notícias ${extra}</div><p>Taxa Anual Nominal Bruta</p><table><tr><td>30 dias</td><td>60 dias</td><td>90 dias</td><td>180 dias</td><td>365 dias</td></tr><tr><td>Kz 50 000</td>${r.map(x=>`<td>${x}%</td>`).join('')}</tr></table><p>Maturidade</p></body></html>`;
@@ -54,3 +54,18 @@ test('leitura por rede: HTML, PDF, recusa e página retirada',async()=>{
     await assert.rejects(ler(u+'/c'),/recusou/);await assert.rejects(ler(u+'/d'),/já não existe/);await assert.rejects(ler(u+'/proibido'),/robots/);
   }finally{srv.close()}
 });
+
+test('PDF: números partidos em pedaços voltam a juntar-se, células separadas não',()=>{
+  const i=(str,x,w,y=700)=>({str,width:w,hasEOL:false,transform:[8,0,0,8,x,y]});
+  assert.equal(juntar([i('6',10,4),i(',04%',14.2,14),i('6,72%',60,18),i('7,',90,6),i('32%',96.1,12),i('IAC',10,12,690)]),'6,04% 6,72% 7,32% IAC');
+});
+test('linhas de preçário reais: BCH, Yetu e Standard Bank',()=>{
+  const bch='MN Sem Mobilização 6,04% 6,72% 7,32% 9,67% 10,07% IAC 10% n/a n/a 3,50% IAC 10% MN Com Mobilização 5,04% 5,72% 6,32% 8,67% 9,07% IAC 10%';
+  assert.match(marca(bch,[5.04,5.72,6.32,8.67,9.07],[],'DP Com Mobilização').molde,/com mobilização/);
+  assert.ok(marca('Deposito a Prazo YETU Mais Sustentabilidade Min 500.000 Kz - - - 12% - - 13% 14% - - IAC 10%',[12,13,14],[],'DP Mais Sustentabilidade'));
+  const std='Depósito a Prazo Vencedor - - - 4% Até 6% 4.25% Até 6.25% - 4.75% Até 6.75% IAC 10% Depósito a Prazo Vantagem - - - - - - 2% Até 3% IAC 10%';
+  assert.ok(marca(std,[4,4.25,4.75],[],'DP Vencedor'));assert.ok(marca(std,[2],[365],'DP Vantagem'));
+  assert.equal(marca(std,[3],[365],'DP Vantagem Empresas'),null);
+});
+test('com várias linhas de taxas iguais, prefere a do depósito',()=>{const r='12% 13% 14% IAC 10%',t=`DP Outro ${r} ${'texto '.repeat(60)} DP Sustentabilidade - - - ${r}`;assert.match(marca(t,[12,13,14],[],'DP Mais Sustentabilidade').molde,/sustentabilidade/)});
+test('o relatório diz que taxas faltam',()=>assert.match(comparar('Taxa 5% 6% IAC',null,{30:5,60:6,90:7}).motivo,/1 de 3 taxas: 7%/));

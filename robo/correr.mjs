@@ -15,8 +15,8 @@ export async function actualizar({depositos,estado,historico,hoje,ler}){
     // Se alguém corrigiu ou confirmou este depósito à mão, a marca antiga deixa de valer
     const tx=JSON.stringify(o.tx),base=e.marca&&e.tx===tx&&!(e.lido&&o.lido>e.lido)?e.marca:null;
     try{
-      const f=await ler(o.u);r=comparar(f.texto,base,o.tx);
-      if(r.estado==='rever'&&f.comJs){const t=await f.comJs();if(t){const x=comparar(t,base,o.tx);if(x.estado!=='rever')r=x}}
+      const f=await ler(o.ur||o.u);r=comparar(f.texto,base,o.tx,{nome:o.n});
+      if(r.estado==='rever'&&f.comJs){const t=await f.comJs();if(t){const x=comparar(t,base,o.tx,{nome:o.n});if(x.estado!=='rever')r=x}}
     }catch(x){if(!(x instanceof Ilegivel))throw x;r={estado:'ilegivel',motivo:x.message}}
     // Um número que também está escrito no nome ou nas notas obriga a rever o texto
     if(r.estado==='nova'){const m=r.mudancas.find(m=>new RegExp('(^|[^\\d,])'+String(m.de).replace('.',',')+'(?![\\d]|,\\d)').test(`${o.n} ${o.obs||''} ${o.conf||''}`));if(m)r={estado:'rever',motivo:`${pc(m.de)} passou a ${pc(m.para)}, mas o valor também está no nome ou nas notas`}}

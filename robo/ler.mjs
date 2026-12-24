@@ -36,10 +36,20 @@ async function pode(url){
   if(!robots.has(u.origin))robots.set(u.origin,(async()=>{try{const r=await pede(u.origin+'/robots.txt',1);return r.ok&&!/html/.test(r.headers.get('content-type')||'')?await r.text():''}catch{return''}})());
   return permitido(await robots.get(u.origin),u.pathname+u.search);
 }
+// Junta os pedaços de texto de um PDF pela posição: nas tabelas, "6,04%" vem muitas vezes partido em "6" e ",04%"
+export function juntar(itens){
+  let t='',a=null;
+  for(const i of itens){
+    if(!i.str){if(i.hasEOL)a=null;continue}
+    if(a){const alto=Math.abs(i.transform[3])||Math.abs(i.transform[0])||10,junto=Math.abs(i.transform[5]-a.y)<alto*.3&&Math.abs(i.transform[4]-a.x)<alto*.12;if(!junto)t+=' '}
+    t+=i.str;a=i.hasEOL?null:{x:i.transform[4]+i.width,y:i.transform[5]};if(!a)t+=' ';
+  }
+  return t;
+}
 export async function textoDePdf(bytes){
   const {getDocument}=await import('pdfjs-dist/legacy/build/pdf.mjs');
   const tarefa=getDocument({data:new Uint8Array(bytes),isEvalSupported:false,verbosity:0}),doc=await tarefa.promise;let t='';
-  for(let p=1;p<=doc.numPages;p++){const c=await (await doc.getPage(p)).getTextContent();t+=' '+c.items.map(i=>i.str+(i.hasEOL?' ':'')).join(' ')}
+  for(let p=1;p<=doc.numPages;p++){const c=await (await doc.getPage(p)).getTextContent();t+=' '+juntar(c.items)}
   await tarefa.destroy();return t;
 }
 // Páginas que só mostram as taxas depois de correr JavaScript
