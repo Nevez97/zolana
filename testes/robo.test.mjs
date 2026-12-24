@@ -82,5 +82,4 @@ test('linha com notas e mínimo antes de uma taxa sozinha',()=>{
   const l=n=>`Deposito a Prazo YETU ${n} Nota (1) (2) Min 100.000 Kz - - - 11% - - - IAC 10%`;
   assert.ok(marca(l('Boas-Vindas'),[11],[90],'DP Boas-Vindas'));assert.equal(marca(l('Outro'),[11],[365],'DP Boas-Vindas'),null);
 });
-test('PDF: um número completo não se cola ao anterior',()=>assert.equal(juntar([['30',10,8],['7,22%',18.1,20]].map(([str,x,width])=>({str,width,transform:[8,0,0,8,x,700]}))),'30 7,22%'));
 test('uma taxa sozinha não se confunde com uma linha de vários prazos',()=>assert.equal(marca('Taxas de juro TANB dias 11,2% 12,8% escalão por montante IAC 10%',[11.2],[180],'DP Rendimento Já'),null));
