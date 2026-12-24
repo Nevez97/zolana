@@ -1,0 +1,15 @@
+{
+ "lido": "2026-12-24",
+ "iva": 14,
+ "titulos": [
+  {"id": "bt-182", "tipo": "BT", "nome": "Bilhete do Tesouro a 182 dias", "dias": 182, "taxa": 13.25, "min": 1000, "fonte": "https://www.bodiva.ao/", "fonteNome": "BODIVA", "lido": "2026-12-24"},
+  {"id": "bt-364", "tipo": "BT", "nome": "Bilhete do Tesouro a 364 dias", "dias": 364, "taxa": 13.75, "min": 1000, "fonte": "https://www.bodiva.ao/", "fonteNome": "BODIVA", "lido": "2026-12-24"},
+  {"id": "ot-2030", "tipo": "OT", "nome": "Obrigação do Tesouro até Maio de 2030", "vence": "2030-05-15", "taxa": 14.25, "min": 100000, "fonte": "https://portaldoinvestidor.minfin.gov.ao/simulador", "fonteNome": "Portal do Investidor", "lido": "2026-12-24"},
+  {"id": "ot-2031", "tipo": "OT", "nome": "Obrigação do Tesouro até Novembro de 2031", "vence": "2031-11-15", "taxa": 14.75, "min": 100000, "fonte": "https://portaldoinvestidor.minfin.gov.ao/simulador", "fonteNome": "Portal do Investidor", "lido": "2026-12-24"},
+  {"id": "ot-2033", "tipo": "OT", "nome": "Obrigação do Tesouro até Outubro de 2033", "vence": "2033-10-15", "taxa": 15.25, "min": 100000, "fonte": "https://portaldoinvestidor.minfin.gov.ao/simulador", "fonteNome": "Portal do Investidor", "lido": "2026-12-24"}
+ ],
+ "custos": [
+  {"id": "si", "nome": "Standard Invest", "data": "Preçário de 05/02/2026", "entrada": 0.4, "juros": 1.75, "reembolso": 0.2, "reembolsoBT": 0.2, "conta": 7500, "cada": "ano", "venda": 0.35, "fonte": "https://standardinvest.co.ao/sobre/precario"},
+  {"id": "bfa", "nome": "BFA Capital Markets", "data": "Preçário de 04/03/2025", "entrada": 0.25, "juros": 2.5, "reembolso": 0.25, "reembolsoBT": 0, "conta": 700, "cada": "mes", "venda": 0.3, "fonte": "https://www.bfacapitalmarkets.ao/api/media/xbydjsm4/pre%C3%A7%C3%A1rio-bfacm.pdf"}
+ ]
+}

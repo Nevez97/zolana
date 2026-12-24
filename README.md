@@ -64,3 +64,11 @@ Precisa destes segredos no painel da Cloudflare (Workers > zolana > Settings > V
 Os avisos de "Esta taxa mudou?" lêem-se em `/conta/taxas`. Não mudam o site: servem de lista de trabalho para a revisão mensal.
 
 Cada botão de entrada só aparece quando as suas chaves e a `CARTEIRA_CHAVE` existem. Para experimentar no computador: põe os mesmos nomes em `.dev.vars` e corre `npm run build && npx wrangler dev`.
+
+## Títulos do Tesouro
+
+`dados/tesouro.json` tem as taxas dos títulos e os custos dos intermediários, com a fonte e a data de leitura de cada um. As contas estão em `src/titulos.js` e o ecrã em `src/tesouro.html` e `src/tesouro.js`.
+
+- Obrigações: taxa, vencimento e mínimo vêm do simulador do Portal do Investidor. Os testes comparam as nossas contas com as desse simulador.
+- Bilhetes: taxas da secção "Taxas" da página inicial da BODIVA.
+- Um título vencido deixa de aparecer sozinho. Os novos têm de ser acrescentados à mão.

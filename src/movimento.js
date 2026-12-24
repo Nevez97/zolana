@@ -3,14 +3,14 @@ if(window.gsap){gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',
   const $=i=>document.getElementById(i),cenas=[...document.querySelectorAll('.cena')],fim=[];
   const visivel=c=>c.offsetParent!==null;
   // Entrada: a base sobe, as moedas saltam e flutuam poucos segundos
-  const entra=c=>{const m=c.querySelectorAll('.moeda');c._t?.kill();
+  const entra=c=>{const m=c.querySelectorAll('.moeda');c._t?.kill();if(!m.length){c._t=gsap.fromTo(c.querySelector('.base'),{y:26,autoAlpha:0},{y:0,autoAlpha:1,duration:.6,ease:'power3.out'});return}
     c._t=gsap.timeline().fromTo(c.querySelector('.base'),{y:26,autoAlpha:0},{y:0,autoAlpha:1,duration:.6,ease:'power3.out'})
       .fromTo(m,{y:46,scale:.3,rotation:-50,autoAlpha:0},{y:0,scale:1,rotation:0,autoAlpha:1,duration:.65,ease:'back.out(1.8)',stagger:.1},.25)
       .to(m,{y:i=>i%2?8:-9,rotation:i=>i%2?-8:9,duration:.9,ease:'sine.inOut',yoyo:true,repeat:3,stagger:.12})};
   // Mudar o valor ou o tempo faz as moedas saltar
-  const salta=c=>{if(!visivel(c)||c._t?.isActive())return;
+  const salta=c=>{if(!visivel(c)||!c.querySelector('.moeda')||c._t?.isActive())return;
     c._t=gsap.timeline().to(c.querySelectorAll('.moeda'),{y:-20,rotation:'+=24',duration:.2,ease:'power2.out',stagger:.05}).to(c.querySelectorAll('.moeda'),{y:0,rotation:0,duration:.5,ease:'bounce.out',stagger:.05},.22)};
-  const muda=e=>{if(e.target.closest('#valor,#tempo,#vals button,#hors button,#q-v,#q-n'))cenas.forEach(salta)};
+  const muda=e=>{if(e.target.closest('#valor,#t-v,#tempo,#vals button,#hors button,#q-v,#q-n'))cenas.forEach(salta)};
   document.addEventListener('input',muda);document.addEventListener('click',muda,true);
   const abre=()=>cenas.filter(visivel).forEach(entra);addEventListener('zolana:ecra',abre);abre();
   // Rato: a ilustração inclina e as moedas, mais à frente, deslocam-se mais

@@ -9,13 +9,13 @@ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const cfg=json('config.json'),geral=json('dados/geral.json'),hist=json('dados/historico.json');
 // Só se publica o que está confirmado: fora ficam as taxas por confirmar e a lista de trabalho `falta`
 const T=motor({...geral,...json('dados/depositos.json')});T.avisos(Date.now());
-const depositos=json('dados/depositos.json').depositos.filter(o=>!T.DPS.find(x=>x.id===o.id).pc),{falta,...publico}=geral;
-const DADOS={...publico,depositos,mudancas:hist.slice(-200)},M=motor(DADOS),semDep=b=>b.semPublico?'Sem depósitos ao público':'Sem taxas confirmadas';
+const depositos=json('dados/depositos.json').depositos.filter(o=>!T.DPS.find(x=>x.id===o.id).pc),{falta,...publico}=geral,tesouro=json('dados/tesouro.json');
+const DADOS={...publico,tesouro,depositos,mudancas:hist.slice(-200)},M=motor(DADOS),semDep=b=>b.semPublico?'Sem depósitos ao público':'Sem taxas confirmadas';
 const pc=v=>v.toLocaleString('pt-PT',{maximumFractionDigits:2})+'%',kz=v=>Math.round(v).toString().replace(/\B(?=(\d{3})+$)/g,' ')+' Kz',data=t=>t.split('-').reverse().join('/');
 
 // Ficheiros com o resumo no nome podem ficar guardados no navegador para sempre
 for(const [n,f] of [['inter','inter/files/inter-latin-wght-normal.woff2'],['outfit','outfit/files/outfit-latin-wght-normal.woff2']]){fs.mkdirSync(path.join(D,'fontes'),{recursive:true});fs.copyFileSync(path.join(RAIZ,'node_modules/@fontsource-variable',f),path.join(D,'fontes',n+'.woff2'))}
-const css=le('src/estilo.css'),app=['motor','app','posicoes','carteira'].map(f=>le(`src/${f}.js`)).join('\n'),gsap=le('node_modules/gsap/dist/gsap.min.js').replace(/\n\/\/# sourceMappingURL.*/,''),mov=le('src/movimento.js');
+const css=le('src/estilo.css'),app=['motor','titulos','app','posicoes','tesouro','carteira'].map(f=>le(`src/${f}.js`)).join('\n'),gsap=le('node_modules/gsap/dist/gsap.min.js').replace(/\n\/\/# sourceMappingURL.*/,''),mov=le('src/movimento.js');
 const F={css:`/a/estilo.${resumo(css)}.css`,app:`/a/app.${resumo(app)}.js`,gsap:`/a/gsap.${resumo(gsap)}.js`,mov:`/a/movimento.${resumo(mov)}.js`};
 poe(F.css,css);poe(F.app,app);poe(F.gsap,gsap);poe(F.mov,mov);
 // Botão do tema nas páginas de texto (na aplicação é app.js que trata dele)
@@ -49,14 +49,15 @@ ${fim}
 </body>
 </html>
 `)}
-const T0='Zolana: onde o teu dinheiro rende mais',T1='Simulador de depósitos a prazo | Zolana',T2='Carteira | Zolana',T3='Entrar | Zolana',nB=new Set(depositos.map(o=>o.b)).size;
+const T0='Zolana: onde o teu dinheiro rende mais',T1='Simulador de depósitos a prazo | Zolana',T2='Carteira | Zolana',T3='Entrar | Zolana',T4='Títulos do Tesouro ou depósito a prazo | Zolana',nB=new Set(depositos.map(o=>o.b)).size;
 const infl={inflacao:pc(geral.inflacao.valor),inflacaoMes:geral.inflacao.mes,inflacaoFonte:geral.inflacao.fonte,inflacaoNome:geral.inflacao.nome};
-let corpo=le('src/corpo.html').replace('{{topo}}',()=>topo).replace('{{entrar}}',()=>le('src/entrar.html')).replace('{{carteira}}',()=>le('src/carteira.html')).replace('{{rodape}}',()=>rodape).replace(/\{\{(\w+)\}\}/g,(m,k)=>esc(infl[k]??m));
+let corpo=le('src/corpo.html').replace('{{topo}}',()=>topo).replace('{{entrar}}',()=>le('src/entrar.html')).replace('{{tesouro}}',()=>le('src/tesouro.html')).replace('{{carteira}}',()=>le('src/carteira.html')).replace('{{rodape}}',()=>rodape).replace(/\{\{(\w+)\}\}/g,(m,k)=>esc(infl[k]??m));
 const fimApp=`<script>${dadosJs}</script>\n<script src="${F.app}"></script>\n<script src="${F.gsap}"></script>\n<script src="${F.mov}"></script>`;
-const at=` data-t-inicio="${T0}" data-t-sim="${T1}" data-t-cart="${T2}" data-t-ent="${T3}"`;
+const at=` data-t-inicio="${T0}" data-t-sim="${T1}" data-t-cart="${T2}" data-t-ent="${T3}" data-t-tes="${T4}"`;
 pagina({url:'/',titulo:T0,desc:`Compara ${depositos.length} depósitos a prazo em kwanzas de ${nB} bancos de Angola. Indica o valor e o tempo e vê quanto ganhas, já sem imposto.`,corpo,fim:fimApp,attr:at,app:1});
 const so=(v,x='')=>{const a=`<main id="${v}"${x} hidden>`,b='<div id="v-comparar">';if(!corpo.includes(a)||!corpo.includes(b))throw new Error('o corpo da página mudou: rever os ecrãs');return corpo.replace(a,`<main id="${v}"${x}>`).replace(b,'<div id="v-comparar" hidden>')};
 pagina({url:'/simulador/',titulo:T1,desc:'Escolhe o banco, o valor e o tempo e vê quanto rende o teu depósito a prazo em Angola, com imposto e renovações.',corpo:so('v-simular'),fim:fimApp,attr:at,app:1});
+pagina({url:'/tesouro/',titulo:T4,desc:'Compara Bilhetes e Obrigações do Tesouro de Angola com o melhor depósito a prazo, já sem imposto nem custos.',corpo:so('v-tesouro'),fim:fimApp,attr:at,app:1});
 pagina({url:'/carteira/',titulo:T2,desc:'Guarda os teus depósitos a prazo e vê quanto ganhaste, o que está em curso e o que está a vencer. Os valores ficam encriptados.',corpo:so('v-carteira'),fim:fimApp,attr:at,app:1});
 // Fora do mapa do site: não tem conteúdo próprio
 pagina({url:'/entrar/',titulo:T3,desc:'Entra na Zolana para guardares os teus depósitos a prazo.',corpo:so('v-entrar',' class="sky"'),fim:fimApp,attr:at,app:1,fora:1});
@@ -79,6 +80,7 @@ fs.renameSync(path.join(D,'404/index.html'),path.join(D,'404.html'));fs.rmdirSyn
 
 // Dados abertos, para a app móvel
 poe('api/depositos.json',JSON.stringify({actualizado:M.ULTIMA,impostoPercentagem:geral.imposto,inflacao:geral.inflacao,depositos:depositos.map(o=>({id:o.id,banco:o.b,nome:o.n,moeda:'AOA',clientes:o.seg==='pe'?['particular','empresa']:[o.seg==='p'?'particular':'empresa'],minimo:o.min,minimoEmpresa:o.mine??o.min,permiteReforcos:o.ref==null?null:!!o.ref,levantamentoAntecipado:o.semlev?null:M.LEV[o.lev],condicaoEntrada:o.novo??null,requisito:o.req??null,pagamentoJuros:M.PAG[o.pag||'f'],aviso:o.conf??null,emRevisao:!!o.rever,observacao:o.obs??null,taxas:Object.entries(o.tx).flatMap(([d,t])=>(t.esc||[[o.min,t]]).map(([m,r])=>({dias:+d,desde:m,ate:t.max??null,tanbPorPeriodo:[].concat(r)}))),fonte:o.u,lidoEm:o.lido}))}));
+poe('api/tesouro.json',JSON.stringify(tesouro));
 poe('manifest.webmanifest',JSON.stringify({name:'Zolana',short_name:'Zolana',lang:'pt',start_url:'/',display:'standalone',background_color:'#ffffff',theme_color:'#820ad1',icons:[{src:'/img/icone-180.png',sizes:'180x180',type:'image/png'},{src:'/img/icone-64.png',sizes:'64x64',type:'image/png'}]}));
 poe('robots.txt',cfg.indexar?`User-agent: *\nAllow: /\nSitemap: ${cfg.endereco}/sitemap.xml\n`:'User-agent: *\nDisallow: /\n');
 poe('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u=>`<url><loc>${cfg.endereco}${u}</loc><lastmod>${M.ULTIMA}</lastmod></url>`).join('')}</urlset>\n`);
