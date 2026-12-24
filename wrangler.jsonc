@@ -1,6 +1,8 @@
 {
   // Alojamento na Cloudflare: só ficheiros, sem servidor
   "name": "zolana",
+  "workers_dev": true,
+  "preview_urls": false,
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist", "not_found_handling": "404-page" }
 }
