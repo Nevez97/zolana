@@ -521,14 +521,7 @@
  "yet-an": {
   "tx": "{\"365\":14}",
   "lido": "2026-12-24",
-  "falhas": 0,
-  "marca": {
-   "molde": "correspondentes são suportadas pelo cliente (acrescidas de iva à taxa de #%).nota (#): caso seja concedido crédito no âmbito das operações",
-   "nums": [
-    14,
-    3
-   ]
-  }
+  "falhas": 0
  },
  "yet-ms": {
   "falhas": 0,
@@ -632,16 +625,7 @@
  "bni-rj": {
   "tx": "{\"180\":11.2}",
   "lido": "2026-12-24",
-  "falhas": 0,
-  "marca": {
-   "molde": "imposto outras condições% mn valor anualtaxas de juro tanb dias#% #%escalão por montante [# aoa - # aoa]",
-   "nums": [
-    11.2,
-    12.8,
-    5000000,
-    49000000
-   ]
-  }
+  "falhas": 0
  },
  "bni-km": {
   "tx": "{\"365\":{\"esc\":[[500000,10.9]],\"max\":100000000}}",
@@ -903,33 +887,6 @@
  },
  "eco-re": {
   "falhas": 0,
-  "marca": {
-   "molde": "crescentedepósito rendimento imediato - novos recursos#% #%depósito rendimento imediato - recursos existentes#% #%depósito rendimento net#% #% #% #% #%depósito net corporate tesouraria#% #% #% #% #%#% #% #% #% #%depósito exclusivo#% #%#%legenda: tanb taxa anual nominal bruta mn moeda nacional (kwanza)iac",
-   "nums": [
-    7.5,
-    10.5,
-    6,
-    8.25,
-    2.25,
-    3,
-    5.25,
-    7.5,
-    9,
-    2.25,
-    3,
-    5.25,
-    7.5,
-    9,
-    3.38,
-    3.75,
-    6,
-    8.25,
-    9.75,
-    8.25,
-    9.75,
-    11.25
-   ]
-  },
   "tx": "{\"30\":5.25,\"90\":7.5,\"180\":9,\"270\":10.5,\"365\":11.25}",
   "lido": "2026-12-24"
  },

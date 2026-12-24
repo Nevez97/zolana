@@ -69,3 +69,13 @@ test('linhas de preçário reais: BCH, Yetu e Standard Bank',()=>{
 });
 test('com várias linhas de taxas iguais, prefere a do depósito',()=>{const r='12% 13% 14% IAC 10%',t=`DP Outro ${r} ${'texto '.repeat(60)} DP Sustentabilidade - - - ${r}`;assert.match(marca(t,[12,13,14],[],'DP Mais Sustentabilidade').molde,/sustentabilidade/)});
 test('o relatório diz que taxas faltam',()=>assert.match(comparar('Taxa 5% 6% IAC',null,{30:5,60:6,90:7}).motivo,/1 de 3 taxas: 7%/));
+test('rotina: se a primeira fonte recusa ou não serve, tenta a segunda; e o texto separado do PDF',async()=>{
+  const f={'http://p/':()=>{throw new Ilegivel('403')},'http://x/':()=>({texto:'colado 17,22% nada'.repeat(3),solto:T(V)})};
+  const a=await actualizar({depositos:[dep({ur:'http://p/'})],estado:{},historico:[],hoje:'2026-12-28',ler:async u=>f[u]()});assert.equal(a.R[0].estado,'confirmada');
+});
+test('taxas apanhadas de vários depósitos não provam nada, nem o IVA',()=>{
+  assert.equal(marca('Imediato 7,50% 10,50% existentes 6% 8,25% Net 2,25% 3% 5,25% 7,50% 9% Exclusivo 3,38% 3,75% 6,1% 8,3% 9,75% 11,25% IAC',[5.25,7.5,9,10.5,11.25]),null);
+  assert.equal(marca('suportadas pelo cliente (acrescidas de IVA à taxa de 14%). Nota (3)',[14],[365],'DP Anual'),null);
+  assert.ok(marca('Deposito a Prazo YETU Anual Min 5 Kz IAC 10% Deposito a Prazo YETU Anual - - - 14% - - IAC 10%',[14],[365],'DP Anual'));
+});
+test('uma taxa sozinha não se confunde com uma linha de vários prazos',()=>assert.equal(marca('Taxas de juro TANB dias 11,2% 12,8% escalão por montante IAC 10%',[11.2],[180],'DP Rendimento Já'),null));

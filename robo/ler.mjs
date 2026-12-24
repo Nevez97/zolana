@@ -48,9 +48,9 @@ export function juntar(itens){
 }
 export async function textoDePdf(bytes){
   const {getDocument}=await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const tarefa=getDocument({data:new Uint8Array(bytes),isEvalSupported:false,verbosity:0}),doc=await tarefa.promise;let t='';
-  for(let p=1;p<=doc.numPages;p++){const c=await (await doc.getPage(p)).getTextContent();t+=' '+juntar(c.items)}
-  await tarefa.destroy();return t;
+  const tarefa=getDocument({data:new Uint8Array(bytes),isEvalSupported:false,verbosity:0}),doc=await tarefa.promise;let t='',solto='';
+  for(let p=1;p<=doc.numPages;p++){const c=await (await doc.getPage(p)).getTextContent();t+=' '+juntar(c.items);solto+=' '+c.items.map(i=>i.str).join(' ')}
+  await tarefa.destroy();return {texto:t,solto};
 }
 // Páginas que só mostram as taxas depois de correr JavaScript
 let nav;
@@ -67,7 +67,7 @@ export function ler(url){
     const r=await pede(url);
     if(!r.ok)throw new Ilegivel(r.status===404||r.status===410?'a página já não existe':'o site recusou a leitura: '+r.status);
     const b=await r.arrayBuffer(),pdf=/pdf/.test(r.headers.get('content-type')||'')||Buffer.from(b,0,Math.min(5,b.byteLength)).toString()==='%PDF-';
-    if(pdf){let t;try{t=await textoDePdf(b)}catch{throw new Ilegivel('PDF que não abre')}if(t.trim().length<200)throw new Ilegivel('PDF sem texto (é uma imagem)');return{texto:t}}
+    if(pdf){let p;try{p=await textoDePdf(b)}catch{throw new Ilegivel('PDF que não abre')}if(p.texto.trim().length<200)throw new Ilegivel('PDF sem texto (é uma imagem)');return p}
     let feito;
     return{texto:textoDeHtml(new TextDecoder(/charset=([\w-]+)/i.exec(r.headers.get('content-type')||'')?.[1]||'utf-8').decode(b)),comJs:()=>feito??=process.env.SEM_CHROME?Promise.resolve(null):textoNoChrome(url)};
   })());

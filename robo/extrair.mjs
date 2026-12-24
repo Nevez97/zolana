@@ -44,7 +44,9 @@ function sozinha(t,x,dias,p){
   const antes=t.slice(Math.max(0,x.a-90),x.a);
   // Linha de preçário: nome do depósito, células vazias, taxa e IAC
   if(p){const k=simples(antes),i=k.lastIndexOf(p);if(i>=0&&/^[^\p{L}\d]*$/u.test(k.slice(i+p.length))&&/\biac\b/i.test(t.slice(x.b,x.b+30)))return true}
-  if(ALHEIO.test(antes)||/^\s*%?\s*a\.\s?m\./.test(t.slice(x.b,x.b+8)))return false;
+  if(ALHEIO.test(antes)||/\biva\b[^%]{0,30}$/i.test(antes)||/^\s*%?\s*a\.\s?m\./.test(t.slice(x.b,x.b+8)))return false;
+  // Encostada a outra percentagem: é uma célula de uma linha com vários prazos, de outro depósito
+  if(/^\s*%?\s*\d[\d.,]*\s*%/.test(t.slice(x.b,x.b+14))||/%\s*$/.test(antes))return false;
   if(!NOME.test(antes)&&/tanb[^%]{0,40}$|nominal bruta[^%]{0,40}$|\btaxas? [^.(%]{0,45}$/i.test(antes))return true;
   const perto=numeros(t.slice(Math.max(0,x.a-100),x.b+100)).map(n=>n.v);
   return dias.some(d=>perto.includes(d));
@@ -60,7 +62,9 @@ export function trecho(texto,taxas,dias=[],nome='',margem=60){
         const c=conta.get(n[e].v)-1;c?conta.set(n[e].v,c):conta.delete(n[e].v);e++;
       }
     }
-    const m=achados.filter(x=>x.b-x.a<=limite(soPct)&&PISTA.test(t.slice(Math.max(0,x.a-220),x.b+60))&&(taxas.length>1||soPct&&sozinha(t,x,dias,p))).sort((x,y)=>comNome(x)-comNome(y)||(x.b-x.a)-(y.b-y.a))[0];
+    // Taxas de outros depósitos pelo meio: o trecho saltou de linha em linha e não prova nada. O 10% é o IAC.
+    const pcts=numeros(t).filter(x=>x.pct),puro=x=>pcts.filter(k=>k.i>=x.a&&k.f<=x.b&&k.v!==10&&!taxas.includes(k.v)).length<=taxas.length;
+    const m=achados.filter(x=>x.b-x.a<=limite(soPct)&&(taxas.length<2||puro(x))&&PISTA.test(t.slice(Math.max(0,x.a-220),x.b+60))&&(taxas.length>1||soPct&&sozinha(t,x,dias,p))).sort((x,y)=>comNome(x)-comNome(y)||(x.b-x.a)-(y.b-y.a))[0];
     if(m)return corta(t,m.a,m.b,margem);
   }
   return null;
