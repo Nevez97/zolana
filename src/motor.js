@@ -5,9 +5,9 @@ const ULTIMA=DPS.map(o=>o.lido).sort().pop();
 // Data do documento, quando o aviso a indica ("Ficha de março de 2023"), em meses
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const mesDoc=o=>{const m=/(?:Ficha|Preçário) de ([a-zç]+) de (\d{4})/.exec(o.conf||'');return m&&MESES.includes(m[1])?m[2]*12+MESES.indexOf(m[1]):null};
-// Avisos que dependem do dia: página do banco alterada, taxa sem confirmação há mais de 3 semanas, ou documento com mais de 18 meses.
+// Avisos que dependem do dia: página do banco alterada ou documento com mais de 18 meses.
 // Um depósito com pc está por confirmar: aparece na lista, mas nunca à frente dos confirmados.
-const avisos=hoje=>{const H=new Date(hoje),mes=H.getFullYear()*12+H.getMonth();for(const o of DPS){const a=o.rever?'O banco alterou a página: taxa em revisão':(H-new Date(o.lido))/864e5>21?'Taxa por confirmar há mais de 3 semanas':'',m=mesDoc(o);o.pc=!!(a||o.duv||m!=null&&mes-m>18);if(a)o.conf=[a,o.conf].filter(Boolean).join('. ')}};
+const avisos=hoje=>{const H=new Date(hoje),mes=H.getFullYear()*12+H.getMonth();for(const o of DPS){const a=o.rever?'O banco alterou a página: taxa em revisão':'',m=mesDoc(o);o.pc=!!(a||o.duv||m!=null&&mes-m>18);if(a)o.conf=[a,o.conf].filter(Boolean).join('. ')}};
 // 0: aberto a esta pessoa; 1: pede uma condição que a pessoa não indicou; 2: taxa por confirmar
 const grupo=(o,premium)=>o.pc?2:o.req&&!(o.req==='premium'&&premium)?1:0;
 // tx: prazo em dias -> taxa anual bruta (%), lista de taxas por período, ou escalões [[montante mínimo, taxa],…]

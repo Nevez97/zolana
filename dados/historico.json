@@ -1,1 +1,20 @@
-[]
+[
+ {"data":"2026-12-24","id":"bai-sp","banco":"BAI","nome":"DP Super BAI, 180 dias","de":18.5,"para":15},
+ {"data":"2026-12-24","id":"bai-dp","banco":"BAI","nome":"DP BAI, 180 dias","de":8,"para":7},
+ {"data":"2026-12-24","id":"bai-dp","banco":"BAI","nome":"DP BAI, 365 dias","de":10.5,"para":9},
+ {"data":"2026-12-24","id":"bai-rc","banco":"BAI","nome":"DP Rendimento Crescente, 365 dias (média)","de":11.13,"para":9.75},
+ {"data":"2026-12-24","id":"bai-di","banco":"BAI","nome":"DP Directo, 180 dias","de":9,"para":7.5},
+ {"data":"2026-12-24","id":"bfa-jt","banco":"BFA","nome":"Juros Trimestrais, 365 dias","de":9.5,"para":9},
+ {"data":"2026-12-24","id":"kev-ik","banco":"Keve","nome":"DP Especial iKeve, 30 dias","de":6,"para":5},
+ {"data":"2026-12-24","id":"bic-ma","banco":"BIC","nome":"BIC Mais, 30 dias","de":8,"para":6.25},
+ {"data":"2026-12-24","id":"bic-ma","banco":"BIC","nome":"BIC Mais, 60 dias","de":8.5,"para":6.75},
+ {"data":"2026-12-24","id":"bic-ma","banco":"BIC","nome":"BIC Mais, 90 dias","de":9,"para":7.25},
+ {"data":"2026-12-24","id":"bic-ma","banco":"BIC","nome":"BIC Mais, 120 dias","de":9.5,"para":7.75},
+ {"data":"2026-12-24","id":"bic-ma","banco":"BIC","nome":"BIC Mais, 180 dias","de":10,"para":8.25},
+ {"data":"2026-12-24","id":"bic-ma","banco":"BIC","nome":"BIC Mais, 360 dias","de":11.5,"para":9.75},
+ {"data":"2026-12-24","id":"bic-po","banco":"BIC","nome":"BIC Poupança, 30 dias","de":7.75,"para":6},
+ {"data":"2026-12-24","id":"bic-po","banco":"BIC","nome":"BIC Poupança, 60 dias","de":8.25,"para":6.5},
+ {"data":"2026-12-24","id":"bic-po","banco":"BIC","nome":"BIC Poupança, 90 dias","de":8.75,"para":7},
+ {"data":"2026-12-24","id":"bic-po","banco":"BIC","nome":"BIC Poupança, 120 dias","de":9.25,"para":7.5},
+ {"data":"2026-12-24","id":"atl-dp","banco":"Atlântico","nome":"DP Atlantico, 180 dias","de":9,"para":9.25}
+]

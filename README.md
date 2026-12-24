@@ -8,7 +8,7 @@ Comparador e simulador de depósitos a prazo em Angola.
 | --- | --- |
 | `dados/` | Depósitos, bancos, inflação e histórico de taxas. É a única fonte do site. |
 | `src/` | Ecrãs, estilo e motor de cálculo. |
-| `robo/` | Rotina que lê os sites dos bancos. |
+| `robo/` | Leitor dos sites dos bancos, que só corre à mão. |
 | `construir.mjs` | Junta tudo e gera o site em `dist/`. |
 
 ```
@@ -18,9 +18,9 @@ npm run ver              # http://localhost:4173
 node robo/correr.mjs --ensaio   # lê os bancos sem gravar nada
 ```
 
-## Actualização automática
+## Actualizar as taxas
 
-`.github/workflows/taxas.yml` corre à segunda, quarta e sexta, às 6h17 de Luanda.
+Não há leituras programadas. Quando um banco muda uma taxa, corrige-se à mão (ver abaixo) ou corre-se `.github/workflows/taxas.yml` em Actions, com Run workflow. Esse robô:
 
 1. Lê a fonte de cada depósito.
 2. Se as taxas são as mesmas, actualiza a data de leitura.
@@ -32,7 +32,7 @@ Alguns bancos recusam leituras automáticas ou publicam PDF em imagem. Esses apa
 
 Campos especiais em `dados/depositos.json`: `ur` é o documento oficial que o robô lê quando a página só tem a ligação para ele; `req` é uma condição de acesso (`premium`, `salario` ou `menor`); `duv` marca uma taxa duvidosa. Uma data em `conf` ("Ficha de março de 2023") conta para a idade do documento.
 
-Ordem no site: primeiro os depósitos confirmados e abertos à pessoa, depois os que pedem condição, no fim os que estão por confirmar (taxa em revisão, leitura com mais de 3 semanas, documento com mais de 18 meses ou `duv`).
+Ordem no site: primeiro os depósitos confirmados e abertos à pessoa, depois os que pedem condição, no fim os que estão por confirmar (taxa em revisão, documento com mais de 18 meses ou `duv`).
 
 ## Corrigir uma taxa à mão
 

@@ -8,13 +8,16 @@
  "imposto": 10,
  "garantia": 12500000,
  "falta": [
-  "Bankita a Crescer, no BPC e no BCA: 16,5% ao ano, sem imposto no BPC, mas só para poupanças de 1 000 a 250 000 Kz.",
-  "BPC Crescer: 14% para crianças até 14 anos.",
-  "Banco Sol: +Kumbu depende do salário, e Isenta e Empresas não mostram taxas.",
-  "DP Keve, DP Visa 26% do Keve e Super Poupança do BFA: taxas por prazo pouco claras.",
-  "Maxi Multiplica do BNI e Yetu Bué: taxas por prazo pouco claras.",
-  "BDA: financia projectos e não anuncia depósitos ao público.",
-  "Depósitos em dólares e euros."
+  "BCI: 35 Anos, Da Virada, Plano Poupança Mulher e Monami. O servidor de documentos do banco não respondeu a 24/12/2026.",
+  "BFA: Superconta 7 dias, DP 63 dias, Valor, Aniversário e Especial Reinvestimento estão no preçário, mas sem mínimo nem condições.",
+  "Access: Online e Crescer com Confiança, pela mesma razão.",
+  "Banco Sol: +Kumbu e Isenta vivem de descontos automáticos no salário ou no TPA, e Empresas não mostra taxas.",
+  "BPC Crescer (14%): para crianças, com o dinheiro preso até aos 18 anos.",
+  "Poupança Salário do Banco Económico (16,5%): funciona por prestações mensais.",
+  "DP BAI KZ 90 dias (6%): só para clientes Loengo.",
+  "Maxi Multiplica do BNI, Yetu Bué e Caçulinha do Yetu: taxas por prazo pouco claras.",
+  "Depósitos à taxa negociada, ligados à Luibor ou ao dólar, e em moeda estrangeira.",
+  "BDA: financia projectos e não anuncia depósitos ao público."
  ],
  "bancos": [
   {"nome": "Atlântico", "slug": "atlantico", "grupo": "sistemico", "simbolo": "/img/bancos/atlantico-simbolo.webp", "logotipo": "/img/bancos/atlantico.webp", "fundo": "#fff"},

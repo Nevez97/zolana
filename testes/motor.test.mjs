@@ -16,6 +16,6 @@ test('os dados estão completos e plausíveis',()=>{
 test('cada banco com depósitos dá pelo menos um resultado',()=>{for(const b of new Set(M.DPS.map(o=>o.b)))assert.ok(M.DPS.some(o=>o.b===b&&Object.keys(o.tx).some(d=>M.simular(o,+d,Math.max(o.min,o.mine||0),+d,false,o.seg[0])?.ganho>0)),b)});
 test('grupos: aberto, com condição e por confirmar',()=>{
   const o=x=>({...O,id:x.id,tx:{90:10},lido:'2026-12-20',...x}),m=motor({...D,depositos:[o({id:'a'}),o({id:'b',req:'premium'}),o({id:'c',conf:'Ficha de março de 2023'}),o({id:'d',conf:'Preçário de outubro de 2025'}),o({id:'e',lido:'2026-11-01'}),o({id:'f',rever:true}),o({id:'g',req:'salario'}),o({id:'h',duv:1})]});
-  m.avisos('2026-12-24');const g=p=>m.DPS.map(x=>m.grupo(x,p)).join('');assert.equal(g(false),'01202212');assert.equal(g(true),'00202212');
+  m.avisos('2026-12-24');const g=p=>m.DPS.map(x=>m.grupo(x,p)).join('');assert.equal(g(false),'01200212');assert.equal(g(true),'00200212');
 });
 test('trocar no vencimento nunca escolhe uma taxa por confirmar nem com condição',()=>{const m=motor(D);m.avisos(m.ULTIMA);for(const c of[1e5,1e6,1e8]){const x=m.melhorNormal(c,365);assert.equal(m.grupo(x.o,false),0)}});
