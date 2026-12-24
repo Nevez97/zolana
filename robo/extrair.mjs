@@ -13,7 +13,7 @@ export function textoDeHtml(html){
   return html.replace(/<!--[\s\S]*?-->/g,' ').replace(/<(script|style|noscript|svg|head|nav|header|footer)\b[\s\S]*?<\/\1\s*>/gi,' ')
     .replace(/<[^>]+>/g,' ').replace(/&#x([0-9a-f]+);/gi,(_,x)=>String.fromCodePoint(parseInt(x,16))).replace(/&#(\d+);/g,(_,x)=>String.fromCodePoint(+x)).replace(/&([a-z]+);/gi,(m,n)=>ENT[n]??ENT[n.toLowerCase()]??m);
 }
-export const limpar=t=>t.normalize('NFKC').replace(/[\u00ad\u200b-\u200f\ufeff]/g,'').replace(/\s+/g,' ').trim();
+export const limpar=t=>t.normalize('NFKC').replace(/[\u00ad\u200b-\u200f\ufeff]/g,'').replace(/#/g,' ').replace(/\s+/g,' ').trim();
 
 // Um número com separador de milhares (ponto ou espaço) e casas decimais (vírgula ou ponto)
 const NUM=/\d{1,3}(?:[. ]\d{3})+(?:,\d+)?(?!\d)|\d+(?:[.,]\d+)?/g;
@@ -34,8 +34,16 @@ export const taxasDe=tx=>[...new Set(Object.values(tx).flatMap(t=>typeof t==='nu
 // uma palavra como "taxa" ou "TANB": um "DP BFA 10%" num menu não serve de prova.
 const PISTA=/tax|tan\b|tanb|juro|remunera/i;
 // Percentagens que não são a taxa do depósito: comissões, cartões, indexantes, ou o nome do produto num menu
-const ALHEIO=/luibor|comiss|cart[ãa]o|\bdp [\p{L} ]{0,20}$/iu;
-export function trecho(texto,taxas,margem=60){
+const ALHEIO=/luibor|comiss|cart[ãa]o|spread|transfer|contribui/iu, NOME=/\bdp [\p{L} ]{0,20}$/iu;
+// Uma taxa sozinha é fácil de confundir: tem de vir logo depois de "TANB" ou "taxa …", ou ter o prazo ao lado
+function sozinha(t,x,dias){
+  const antes=t.slice(Math.max(0,x.a-90),x.a);
+  if(ALHEIO.test(antes)||/^\s*%?\s*a\.\s?m\./.test(t.slice(x.b,x.b+8)))return false;
+  if(!NOME.test(antes)&&/tanb[^%]{0,40}$|nominal bruta[^%]{0,40}$|\btaxas? [^.(%]{0,45}$/i.test(antes))return true;
+  const perto=numeros(t.slice(Math.max(0,x.a-100),x.b+100)).map(n=>n.v);
+  return dias.some(d=>perto.includes(d));
+}
+export function trecho(texto,taxas,dias=[],margem=60){
   const t=limpar(texto),limite=soPct=>Math.min(LIMITE,(soPct?400:100)+(soPct?150:60)*taxas.length);
   for(const soPct of[true,false]){
     const n=numeros(t).filter(x=>taxas.includes(x.v)&&(!soPct||x.pct)),conta=new Map(),achados=[];let e=0;
@@ -46,7 +54,7 @@ export function trecho(texto,taxas,margem=60){
         const c=conta.get(n[e].v)-1;c?conta.set(n[e].v,c):conta.delete(n[e].v);e++;
       }
     }
-    const m=achados.filter(x=>x.b-x.a<=limite(soPct)&&PISTA.test(t.slice(Math.max(0,x.a-220),x.b+60))&&(taxas.length>1||!ALHEIO.test(t.slice(Math.max(0,x.a-90),x.a))&&!/^\s*%?\s*a\.\s?m\./.test(t.slice(x.b,x.b+8)))).sort((x,y)=>(x.b-x.a)-(y.b-y.a))[0];
+    const m=achados.filter(x=>x.b-x.a<=limite(soPct)&&PISTA.test(t.slice(Math.max(0,x.a-220),x.b+60))&&(taxas.length>1||soPct&&sozinha(t,x,dias))).sort((x,y)=>(x.b-x.a)-(y.b-y.a))[0];
     if(m)return corta(t,m.a,m.b,margem);
   }
   return null;
@@ -58,23 +66,23 @@ function corta(t,a,b,mg){
   while(a>0&&/\S/.test(t[a-1]))a--;while(b<t.length&&/\S/.test(t[b]))b++;
   return t.slice(a,b);
 }
-export function marca(texto,taxas){
-  const s=trecho(texto,taxas);
+export function marca(texto,taxas,dias=[]){
+  const s=trecho(texto,taxas,dias);
   if(!s)return null;
   return {molde:molde(s),nums:numeros(s).map(x=>x.v)};
 }
 
 // Compara o texto de hoje com a marca guardada
 export function comparar(texto,marcaAntiga,tx,{maxMudanca=5,maxTaxa=40}={}){
-  const taxas=taxasDe(tx);
+  const taxas=taxasDe(tx),dias=Object.keys(tx).map(Number);
   if(!marcaAntiga){
-    const m=marca(texto,taxas);
+    const m=marca(texto,taxas,dias);
     return m?{estado:'confirmada',marca:m,primeira:true}:{estado:'rever',motivo:'as taxas guardadas não aparecem na fonte'};
   }
   const t=limpar(texto),todo=molde(t),i=todo.indexOf(marcaAntiga.molde);
   if(i<0){
     // O texto mudou à volta, mas todas as taxas continuam juntas: confirma e guarda a marca nova
-    const m=marca(texto,taxas);
+    const m=marca(texto,taxas,dias);
     if(m&&m.nums.length===marcaAntiga.nums.length&&m.nums.every((v,k)=>v===marcaAntiga.nums[k]))return {estado:'confirmada',marca:m};
     return {estado:'rever',motivo:m?'a página mudou de texto; as taxas antigas ainda lá aparecem':'a página mudou e as taxas antigas já não aparecem'};
   }
