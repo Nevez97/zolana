@@ -3,28 +3,27 @@ const LOGOS=Object.fromEntries(DADOS.bancos.map(b=>[b.nome,{i:b.simbolo,l:b.logo
 const icone=(b,c='')=>LOGOS[b]?`<span class="bi ${c}"><img src="${LOGOS[b].i}" alt=""></span>`:`<span class="bi ini ${c}" aria-hidden="true">${b.replace('Banco ','')[0]}</span>`;
 const logotipo=b=>LOGOS[b]?`<img class="bl" src="${LOGOS[b].l}" style="background:${LOGOS[b].f}" alt="${b}">`:'';
 const dataPt=t=>t.split('-').reverse().join('/');
-avisos(Date.now());
 {
 const $=i=>document.getElementById(i), nf=new Intl.NumberFormat('pt-PT',{maximumFractionDigits:0,useGrouping:'always'}), kz=v=>nf.format(Math.round(v)).replace(/\./g,' ')+' Kz', pc=v=>v.toLocaleString('pt-PT',{maximumFractionDigits:2})+'%';
 const HOR=[[91,'3 meses'],[183,'6 meses'],[365,'1 ano'],[730,'2 anos'],[1095,'3 anos'],[1825,'5 anos'],[3650,'10 anos']], TPS=[7,15,30,61,91,122,152,183,274,365,456,548,730,1095,1460,1825,2190,2555,2920,3285,3650], semP={q:'',bk:'',seg:'p',tmin:0,ref:false,lev:false,novo:false}, VAL=[[1e5,'100 mil'],[5e5,'500 mil'],[1e6,'1 milhão'],[5e6,'5 milhões'],[5e7,'50 milhões']];
 let S={v:1e6,h:365,prem:false,ord:'g',venc:'r',...semP,sel:null,tudo:false,ab:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem('zolana')||'{}'))}catch{}
+if(S.bk&&!DPS.some(o=>o.b===S.bk))S.bk='';
 const key=s=>s.o.id+'|'+s.d, cores=['var(--hot)','var(--c2)','var(--c3)'], tracos=['','11 5','3 4'], estilos=['solid','dashed','dotted'];
 $('bk').innerHTML='<option value="">Todos</option>'+[...new Set(DPS.map(o=>o.b))].sort((a,b)=>a.localeCompare(b,'pt')).map(b=>`<option>${b}</option>`).join('');
 document.querySelectorAll('.ul').forEach(e=>e.textContent=ULTIMA.split('-').reverse().join('/'));
-const btB=b=>DPS.some(o=>o.b===b)?`<button type="button" data-bk="${b}">${icone(b)}${b}</button>`:`<div class="sd">${icone(b)}${b}<small>Sem depósitos ao público</small></div>`;
+const btB=b=>DPS.some(o=>o.b===b)?`<button type="button" data-bk="${b}">${icone(b)}${b}</button>`:`<div class="sd">${icone(b)}${b}<small>${DADOS.bancos.find(x=>x.nome===b).semPublico?'Sem depósitos ao público':'Sem taxas confirmadas'}</small></div>`;
 $('bks').innerHTML='<button type="button" data-bk=""><span class="bi td"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span>Todos</button>'+GRANDES.map(btB).join('');$('bks2').innerHTML=OUTROS.map(btB).join('');
 $('vals').innerHTML=VAL.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('');
 $('hors').innerHTML=HOR.map(([h,t])=>`<button data-h="${h}">${t}</button>`).join('');
 $('fd').open=matchMedia('(min-width:1001px)').matches;
 $('tempo').max=TPS.length-1;
-$('falta').innerHTML=DADOS.falta.map(t=>`<li>${t}</li>`).join('');
 $('src-n').textContent=`Ver as fontes dos ${DPS.length} depósitos`;
 $('src').tBodies[0].innerHTML=DPS.map(o=>`<tr><td><span class="cel">${icone(o.b,'s')}<a href="${o.u}">${o.b}, ${o.n}</a></span></td><td>${kz(o.min)}${o.mine?` (empresas ${kz(o.mine)})`:''}</td><td>${Object.keys(o.tx).join(', ')} dias</td><td>${[o.conf&&`<span class="warn">${o.conf}</span>`,o.novo,o.obs].filter(Boolean).join('. ')||'Taxa na página do banco'}. Lido a ${dataPt(o.lido)}</td></tr>`).join('');
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const passa=o=>o.seg.includes(S.seg)&&(!S.bk||o.b===S.bk)&&(!S.lev||permite(o))&&(!S.novo||!o.novo)&&(!S.ref||o.ref===1)&&norm(o.b+' '+o.n).includes(norm(S.q.trim()));
 const nomeD=d=>{if(d<30)return d+' dias';const m=Math.round(d*12/365);return m%12?m+(m===1?' mês':' meses'):m/12+(m===12?' ano':' anos')}, nomeH=()=>nomeD(S.h), gr=o=>grupo(o,S.prem&&S.seg==='p');
-const GRUPO=['','Pedem uma condição especial','Taxas por confirmar'], condicao=o=>[o.req==='premium'&&'Só para clientes Premium',o.novo,o.conf].filter(Boolean);
+const GRUPO=['','Pedem uma condição especial'], condicao=o=>[o.req==='premium'&&'Só para clientes Premium',o.novo,o.conf].filter(Boolean);
 const modo=()=>S.venc==='i'?false:S.venc==='r'?true:(c,h)=>melhorNormal(c,h,S.seg);
 let lista=[];
 const minDe=o=>S.seg==='e'&&o.mine||o.min;
@@ -47,7 +46,7 @@ function draw(){
   const tres=lista.filter(s=>!gr(s.o)).sort((a,b)=>b.ganho-a.ganho||a.d-b.d).slice(0,3),top=tres[0];
   const alvo=S.v*(Math.pow(1+INFL,S.h/365)-1);
   $('best').innerHTML=top?`<div class="bh"><span>O melhor para ti em ${nomeH()}</span>${logotipo(top.o.b)}</div><div class="big">+${kz(top.ganho)}</div><p style="margin:0"><b>${top.o.b}, ${top.o.n}</b></p>${condicao(top.o).map(t=>`<p class="sm warn" style="margin:4px 0 0">${t}</p>`).join('')}<dl><div><dt>Prazo</dt><dd>${top.d} dias${top.cic.length>1?`, ${top.cic.length} vezes`:''}</dd></div><div><dt>Taxa anual bruta</dt><dd>${pc(top.bruta)}</dd></div><div><dt>Ficas com</dt><dd>${kz(top.total)}</dd></div><div><dt>Levantar antes</dt><dd>${top.o.semlev?'Por confirmar':top.o.lev?'Permite':'Não permite'}</dd></div></dl><p class="sm mut">${top.ganho>=alvo?'Fica acima da inflação':'Fica abaixo da inflação'}: a ${pc(INFL*100)} ao ano, precisavas de ganhar ${kz(alvo)} para manter o poder de compra.${S.v>FGD?' O fundo de garantia só cobre até 12 500 000 Kz por pessoa em cada banco.':''}</p><button type="button" class="cta" id="b-sim" data-s="${key(top)}">Simular este depósito</button><div style="text-align:center;margin-top:8px"><button type="button" class="lnk" id="b-lista">Ver todos os depósitos</button></div>`
-  :`<div class="big" style="font-size:30px">${lista.length?'Sem ofertas confirmadas para o teu caso':'Sem ofertas para esta escolha'}</div><p>${lista.length?'Na lista em baixo há depósitos que pedem uma condição especial ou têm a taxa por confirmar.':falta(of)}</p>`;
+  :`<div class="big" style="font-size:30px">${lista.length?'Sem ofertas abertas para o teu caso':'Sem ofertas para esta escolha'}</div><p>${lista.length?'Na lista em baixo há depósitos que pedem uma condição especial.':falta(of)}</p>`;
   $('prox').innerHTML=tres.length>1?`<h3>${tres.length===3?'Os outros dois melhores':'O segundo melhor'} para ti</h3><div class="dois">`+tres.slice(1).map(s=>`<div class="pr">${icone(s.o.b)}<b>${s.o.b}, ${s.o.n}</b><strong>+${kz(s.ganho)}</strong><div class="track"><i style="width:${s.ganho/top.ganho*100}%"></i></div><span class="sm">${s.d} dias a ${pc(s.bruta)}${s.cic[0].ts.length>1?' em média':''}${s.cic.length>1?`, ${s.cic.length} vezes`:''}${condicao(s.o).map(t=>`<span class="tag warn">${t}</span>`).join('')}</span><button type="button" class="lnk" data-s="${key(s)}" aria-label="Simular ${s.o.b}, ${s.o.n}">Simular</button></div>`).join('')+'</div>':'';
   $('cont').textContent=`${lista.length} ${lista.length===1?'depósito':'depósitos'}`;
   $('sub').textContent=`Ganho líquido de ${kz(S.v)} em ${nomeH()}, depois de 10% de imposto.${S.h>365?' É uma projecção: supõe que as taxas de hoje não mudam nas renovações.':''}`;
@@ -119,6 +118,8 @@ function prazos(of){
 // Simulador de um banco
 let Q={v:1e6,b:'Atlântico',n:12,u:'m',o:'',t:10,s:'p',r:'r'},qs=null;
 try{Object.assign(Q,JSON.parse(localStorage.getItem('zolana-sim')||'{}'))}catch{}
+// Um banco guardado numa visita anterior pode já não ter depósitos no site
+if(DADOS.bancos.some(b=>b.nome===Q.b)&&!DPS.some(o=>o.b===Q.b))Object.assign(Q,{b:'Atlântico',o:''});
 $('q-b').innerHTML=[...new Set(DPS.map(o=>o.b))].sort((a,b)=>a.localeCompare(b,'pt')).map(b=>`<option>${b}</option>`).join('')+'<option value="*">Outro banco (indico a taxa)</option>';
 const lerN=t=>parseFloat(String(t).replace(',','.'))||0, tempo=()=>Q.n+' '+({d:['dia','dias'],m:['mês','meses'],a:['ano','anos']})[Q.u][Q.n===1?0:1];
 function sim(){

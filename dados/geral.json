@@ -36,7 +36,7 @@
   {"nome": "BCH", "slug": "bch", "grupo": "outro", "simbolo": "/img/bancos/bch-simbolo.webp", "logotipo": "/img/bancos/bch.webp", "fundo": "#fff"},
   {"nome": "BCI", "slug": "bci", "grupo": "outro", "simbolo": "/img/bancos/bci-simbolo.webp", "logotipo": "/img/bancos/bci.webp", "fundo": "#e72a87"},
   {"nome": "BCS", "slug": "bcs", "grupo": "outro", "simbolo": "/img/bancos/bcs-simbolo.webp", "logotipo": "/img/bancos/bcs.webp", "fundo": "#3e3e3e"},
-  {"nome": "BDA", "slug": "bda", "grupo": "outro", "simbolo": "/img/bancos/bda-simbolo.webp", "logotipo": "/img/bancos/bda.webp", "fundo": "#fff"},
+  {"nome": "BDA", "slug": "bda", "semPublico": true, "grupo": "outro", "simbolo": "/img/bancos/bda-simbolo.webp", "logotipo": "/img/bancos/bda.webp", "fundo": "#fff"},
   {"nome": "BIR", "slug": "bir", "grupo": "outro", "simbolo": "/img/bancos/bir-simbolo.webp", "logotipo": "/img/bancos/bir.webp", "fundo": "#fff"},
   {"nome": "BNI", "slug": "bni", "grupo": "outro", "simbolo": "/img/bancos/bni-simbolo.webp", "logotipo": "/img/bancos/bni.webp", "fundo": "#fff"},
   {"nome": "Caixa Angola", "slug": "caixa-angola", "grupo": "outro", "simbolo": "/img/bancos/caixa-angola-simbolo.webp", "logotipo": "/img/bancos/caixa-angola.webp", "fundo": "#fff"},

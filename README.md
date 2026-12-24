@@ -25,14 +25,14 @@ Não há leituras programadas. Quando um banco muda uma taxa, corrige-se à mão
 1. Lê a fonte de cada depósito.
 2. Se as taxas são as mesmas, actualiza a data de leitura.
 3. Se só mudou uma taxa e o resto do trecho é igual, aplica-a e regista-a em `dados/historico.json`.
-4. Em qualquer outro caso mantém a taxa antiga, mostra "taxa em revisão" no site e abre um aviso em Issues.
+4. Em qualquer outro caso mantém a taxa antiga, tira o depósito do site e abre um aviso em Issues.
 5. Corre os testes. Se falharem, não grava nada.
 
 Alguns bancos recusam leituras automáticas ou publicam PDF em imagem. Esses aparecem em `robo/relatorio.md` como "sem leitura automática" e precisam de leitura assistida. Para as fichas técnicas em PDF da Caixa Angola, `robo/ler-no-navegador.js` lê o texto a partir de uma página do banco aberta no navegador.
 
 Campos especiais em `dados/depositos.json`: `ur` é o documento oficial que o robô lê quando a página só tem a ligação para ele; `req` é uma condição de acesso (`premium`, `salario` ou `menor`); `duv` marca uma taxa duvidosa. Uma data em `conf` ("Ficha de março de 2023") conta para a idade do documento.
 
-Ordem no site: primeiro os depósitos confirmados e abertos à pessoa, depois os que pedem condição, no fim os que estão por confirmar (taxa em revisão, documento com mais de 18 meses ou `duv`).
+O site só publica o que está confirmado. Ficam de fora os depósitos com `rever`, `duv` ou documento com mais de 18 meses, e a lista de trabalho `falta` em `dados/geral.json`. A escolha é feita ao construir. Na lista vêm primeiro os abertos à pessoa e depois os que pedem condição.
 
 ## Corrigir uma taxa à mão
 

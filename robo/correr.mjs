@@ -44,7 +44,7 @@ export function relatorio(R,hoje){
   const de=s=>R.filter(x=>x.estado===s),li=x=>`- ${x.o.b}, ${x.o.n}: `,s=[];
   s.push(`Leitura de ${hoje.split('-').reverse().join('/')}: ${de('confirmada').length} confirmados, ${de('nova').length} com taxa nova, ${de('rever').length} para rever, ${de('ilegivel').length} sem leitura automática.`);
   if(de('nova').length)s.push('','## Taxas alteradas no site',...de('nova').map(x=>li(x)+x.mudancas.map(m=>`${pc(m.de)} para ${pc(m.para)}`).join(', ')+` ([fonte](${x.o.u}))`));
-  if(de('rever').length)s.push('','## Para rever (o site mantém a taxa antiga, com aviso)',...de('rever').map(x=>li(x)+x.motivo+` ([fonte](${x.o.u}))`));
+  if(de('rever').length)s.push('','## Para rever (fora do site até ser confirmada)',...de('rever').map(x=>li(x)+x.motivo+` ([fonte](${x.o.u}))`));
   if(de('ilegivel').length)s.push('','## Sem leitura automática (leitura assistida)',...de('ilegivel').map(x=>li(x)+x.motivo+(x.falhas>=3?`, ${x.falhas} vezes seguidas`:'')));
   return s.join('\n')+'\n';
 }
