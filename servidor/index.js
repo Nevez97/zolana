@@ -1,10 +1,9 @@
 // Conta e Carteira. Só responde em /conta/*; o resto do site são ficheiros, servidos sem passar por aqui.
-// A base de dados guarda apenas: um resumo da identidade, as sessões, a Carteira encriptada e, de quem liga os avisos, o e-mail encriptado.
+// A base de dados guarda apenas: um resumo da identidade, as sessões e a Carteira encriptada.
 // Não guarda nome, e-mail nem valores às claras. Guarda também os avisos de taxas mudadas, que não têm dados de quem os envia.
 // Cada conta tem a sua chave, derivada do segredo CARTEIRA_CHAVE. Quem só tiver a base de dados não consegue ler nada;
 // quem gere a conta da Cloudflare tem o segredo. Se o segredo se perder ou mudar, as Carteiras guardadas deixam de abrir.
 import DEPOSITOS from '../dados/depositos.json' with {type:'json'};
-import {podeAvisar,porAvisar,mensagem,boasVindas,envia,hojeLuanda} from './avisos.js';
 const FORNECEDORES={
   google:{chave:'GOOGLE',ambito:'openid email profile',autoriza:'https://accounts.google.com/o/oauth2/v2/auth',troca:'https://oauth2.googleapis.com/token',emissor:c=>['https://accounts.google.com','accounts.google.com'].includes(c.iss)},
   microsoft:{chave:'MICROSOFT',ambito:'openid email',autoriza:'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',troca:'https://login.microsoftonline.com/common/oauth2/v2.0/token',emissor:c=>/^[0-9a-f-]{36}$/.test(c.tid||'')&&c.iss===`https://login.microsoftonline.com/${c.tid}/v2.0`}
@@ -14,8 +13,6 @@ const TABELAS=[
   'CREATE TABLE IF NOT EXISTS carteiras (conta TEXT PRIMARY KEY, versao INTEGER NOT NULL, conteudo TEXT NOT NULL, mudada INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS sessoes (resumo TEXT PRIMARY KEY, conta TEXT NOT NULL, expira INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS sessoes_conta ON sessoes (conta)',
-  // visto: último dia em que os avisos desta conta foram verificados
-  'CREATE TABLE IF NOT EXISTS avisos (conta TEXT PRIMARY KEY, conteudo TEXT NOT NULL, visto INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS taxas (dep TEXT NOT NULL, dias INTEGER NOT NULL, taxa REAL NOT NULL, dia INTEGER NOT NULL, vezes INTEGER NOT NULL, PRIMARY KEY (dep,dias,taxa,dia))'
 ];
 // As tabelas criam-se quando fazem falta pela primeira vez
@@ -42,17 +39,12 @@ async function foto(s){
   if(!r||r.status!==200||!/^image\/(jpeg|png|webp|gif)$/.test(tipo))return json({erro:'foto'},404);
   return new Response(r.body,{headers:{...CAB,'Content-Type':tipo,'Cache-Control':'private, max-age=86400'}});
 }
-// Assina com o segredo do servidor o que tem de voltar sem ter sido mexido
-async function assina(env,t){
-  const k=await crypto.subtle.importKey('raw',T.encode(env.CARTEIRA_CHAVE),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-  return b64(new Uint8Array(await crypto.subtle.sign('HMAC',k,T.encode('zolana-1:'+t))));
-}
 async function sessao(req,env){
-  const [t,e,f,a]=(bolos(req)[SESSAO]||'').split('.'),le=x=>{try{return new TextDecoder().decode(deB64(x||''))}catch{return''}};
+  const [t,e,f]=(bolos(req)[SESSAO]||'').split('.'),le=x=>{try{return new TextDecoder().decode(deB64(x||''))}catch{return''}};
   if(!t||!env.DB)return null;
   const s=await env.DB.prepare('SELECT conta FROM sessoes WHERE resumo=? AND expira>?').bind(await resumo(t),agora()).first();
   if(!s)return null;
-  return{conta:s.conta,email:le(e),foto:fotoDe(le(f)),token:t,certo:!!a&&a===await assina(env,`email:${t}:${le(e)}`)};
+  return{conta:s.conta,email:le(e),foto:fotoDe(le(f)),token:t};
 }
 // Entrar: código de autorização com PKCE, state e nonce
 async function entrar(f,url,env){
@@ -73,13 +65,12 @@ async function regressar(f,url,req,env){
   let c;try{c=JSON.parse(new TextDecoder().decode(deB64((await r.json()).id_token.split('.')[1])))}catch{return falha('falhou')}
   if(!F.emissor(c)||c.aud!==id||!(c.exp>agora())||c.nonce!==nonce||!c.sub){console.error('id_token recusado',f);return falha('falhou')}
   const conta=await resumo(`${f}:${c.sub}`),t=acaso(),email=String(c.email||c.preferred_username||'').slice(0,200),cod=x=>b64(new TextEncoder().encode(x));
-  const confirmado=email&&(f==='google'?c.email_verified===true:c.tid==='9188040d-6c67-4c5b-b112-36a304b66dad');
   await env.DB.batch([
     ...TABELAS.map(s=>env.DB.prepare(s)),
     env.DB.prepare('DELETE FROM sessoes WHERE expira<=?').bind(agora()),
     env.DB.prepare('INSERT INTO sessoes (resumo,conta,expira) VALUES (?,?,?)').bind(await resumo(t),conta,agora()+DIAS*86400)
   ]);
-  return volta('/',bolo(ENTRADA,'',0),bolo(SESSAO,`${t}.${cod(email)}.${cod(fotoDe(c.picture))}.${confirmado?await assina(env,`email:${t}:${email}`):''}`,DIAS*86400),marca(DIAS*86400));
+  return volta('/',bolo(ENTRADA,'',0),bolo(SESSAO,`${t}.${cod(email)}.${cod(fotoDe(c.picture))}`,DIAS*86400),marca(DIAS*86400));
 }
 // Encriptação AES-256-GCM. A conta entra na chave e como dado autenticado: o conteúdo de uma conta não abre noutra
 const T=new TextEncoder();
@@ -100,7 +91,8 @@ async function desencripta(env,conta,t){
 const texto=(t,n)=>typeof t==='string'&&t.length>0&&t.length<=n,numero=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,dia=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\d$/.test(t)&&!Number.isNaN(Date.parse(t));
 export const deposito=p=>!!p&&texto(p.id,40)&&/^[\w-]+$/.test(p.id)&&texto(p.b,60)&&texto(p.n,80)&&numero(p.cap,1,1e12)&&Array.isArray(p.ts)&&p.ts.length>0&&p.ts.length<=120&&p.ts.every(t=>numero(t,0,100))&&Number.isInteger(p.d)&&numero(p.d,1,3650)&&dia(p.ini)&&['n','c','t'].includes(p.ren)
   &&(p.lev===null||[0,1,2,3,4,5].includes(p.lev))&&(p.fim===undefined||dia(p.fim))&&(p.rec===undefined||numero(p.rec,0,1e12))&&(p.seg===undefined||p.seg==='e')&&(p.pag===undefined||['f','i','d','w','m','mi','t'].includes(p.pag))&&Object.keys(p).every(k=>['id','b','n','cap','ts','d','ini','ren','lev','fim','rec','seg','pag'].includes(k));
-const valida=x=>!!x&&Object.keys(x).join()==='deps'&&Array.isArray(x.deps)&&x.deps.length<=1000&&x.deps.every(deposito);
+// vistas: chaves das notificações já lidas
+const valida=x=>!!x&&Object.keys(x).every(k=>['deps','vistas'].includes(k))&&(x.vistas===undefined||Array.isArray(x.vistas)&&x.vistas.length<=2000&&x.vistas.every(k=>texto(k,120)))&&Array.isArray(x.deps)&&x.deps.length<=1000&&x.deps.every(deposito);
 
 async function guardar(req,env,s){
   const t=await req.text();if(t.length>MAX)return json({erro:'grande'},413);
@@ -112,46 +104,8 @@ async function guardar(req,env,s){
     :await env.DB.prepare('UPDATE carteiras SET conteudo=?,versao=versao+1,mudada=? WHERE conta=? AND versao=?').bind(c,agora(),s.conta,p.versao).run();
   return r.meta.changes?json({versao:p.versao+1}):json({erro:'mudou'},409);
 }
-const PARAR=async(env,origem,conta)=>`${origem}/conta/parar?c=${conta}&a=${await assina(env,'parar:'+conta)}`;
-const temAvisos=(env,conta)=>comTabelas(env,()=>env.DB.prepare('SELECT conta FROM avisos WHERE conta=?').bind(conta).first()).then(x=>!!x);
-async function ligarAvisos(req,env,s,origem){
-  const {ligado}=await req.json().catch(()=>({}));if(typeof ligado!=='boolean')return json({erro:'pedido'},400);
-  if(!ligado){await comTabelas(env,()=>env.DB.prepare('DELETE FROM avisos WHERE conta=?').bind(s.conta).run());return json({avisos:false})}
-  if(!podeAvisar(env))return json({erro:'caminho'},404);
-  if(!s.certo)return json({erro:'entrar'},403);
-  if(await temAvisos(env,s.conta))return json({avisos:true});
-  if(await envia(env,s.email,boasVindas(origem,await PARAR(env,origem,s.conta)))!=='ok')return json({erro:'envio'},502);
-  await env.DB.prepare('INSERT OR REPLACE INTO avisos (conta,conteudo,visto) VALUES (?,?,0)').bind(s.conta,await encripta(env,s.conta,{email:s.email,enviados:[]})).run();
-  return json({avisos:true});
-}
-// Ligação no fim de cada e-mail. Abrir a página não chega: há programas de e-mail que abrem as ligações sozinhos
-async function parar(url,m,env){
-  const c=url.searchParams.get('c')||'',certo=url.searchParams.get('a')===await assina(env,'parar:'+c);
-  if(certo&&m==='POST')await comTabelas(env,()=>env.DB.prepare('DELETE FROM avisos WHERE conta=?').bind(c).run());
-  const [t,x]=!certo?['Ligação inválida','<p>Podes desligar os avisos na Carteira.</p>']:m==='POST'?['Avisos desligados','<p>Não vais receber mais avisos. Podes voltar a ligá-los na Carteira.</p>']:['Deixar de receber avisos?','<form method="post"><button>Desligar os avisos</button></form>'];
-  return new Response(`<!DOCTYPE html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${t} | Zolana</title><style>body{font:17px/1.5 system-ui,sans-serif;max-width:480px;margin:12vh auto;padding:0 24px;color:#1f1230}h1{color:#820ad1;font-size:28px}button{font:inherit;padding:12px 24px;border:0;border-radius:24px;background:#820ad1;color:#fff;cursor:pointer}a{color:#820ad1}</style><h1>${t}</h1>${x}<p><a href="/carteira/">Abrir a Carteira</a></p></html>`,{status:certo?200:400,headers:{...CAB,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}});
-}
-// Corre de hora a hora durante o dia. Cada conta é verificada uma vez por dia, em grupos pequenos para caber nos limites do plano gratuito
-export async function avisar(env,s=agora()){
-  if(!podeAvisar(env)||!env.DB||!(env.CARTEIRA_CHAVE?.length>=32)||!env.ENDERECO)return 0;
-  const hoje=hojeLuanda(s);let n=0;
-  const {results}=await comTabelas(env,()=>env.DB.prepare('SELECT a.conta,a.conteudo av,c.conteudo ca FROM avisos a JOIN carteiras c ON c.conta=a.conta WHERE a.visto<? ORDER BY a.visto LIMIT 20').bind(hoje).all());
-  for(const l of results){
-    let novo=l.av;
-    try{
-      const av=await desencripta(env,l.conta,l.av),L=porAvisar((await desencripta(env,l.conta,l.ca)).deps,av.enviados,hoje);
-      if(L.length){
-        const r=await envia(env,av.email,mensagem(L,env.ENDERECO,await PARAR(env,env.ENDERECO,l.conta)));
-        if(r==='falhou')return n;
-        if(r==='ok')n++;
-        novo=await encripta(env,l.conta,{email:av.email,enviados:[...av.enviados,...L.map(x=>x.chave)].slice(-500)});
-      }
-    }catch(x){console.error('aviso',x?.message)}
-    // Se a pessoa desligou os avisos entretanto, não há nada a actualizar
-    await env.DB.prepare('UPDATE avisos SET conteudo=?,visto=? WHERE conta=? AND conteudo=?').bind(novo,hoje,l.conta,l.av).run();
-  }
-  return n;
-}
+// Dia em Luanda (UTC+1, sem hora de verão)
+const hojeLuanda=s=>Math.floor((s+3600)/86400);
 // "Esta taxa mudou?": qualquer pessoa pode avisar. Nada muda no site até o banco confirmar
 async function taxaMudou(req,env){
   const t=await req.text(),p=t.length<500?(()=>{try{return JSON.parse(t)}catch{}})():null,o=DEPOSITOS.depositos.find(o=>o.id===p?.dep),taxa=p?.taxa??0;
@@ -175,19 +129,17 @@ async function responder(req,env){
   const url=new URL(req.url),p=url.pathname.replace(/\/+$/,''),m=req.method,L=ligados(env);
   const e=/^\/conta\/(entrar|volta)\/(\w+)$/.exec(p);
   if(e&&m==='GET')return !L.includes(e[2])?volta('/entrar/#entrada=falhou'):e[1]==='entrar'?entrar(e[2],url,env):regressar(e[2],url,req,env);
-  if(p==='/conta/parar'&&(m==='GET'||m==='POST')&&env.DB&&env.CARTEIRA_CHAVE?.length>=32)return parar(url,m,env);
   if(m!=='GET'&&req.headers.get('Origin')!==url.origin)return json({erro:'origem'},403);
   if(p==='/conta/taxas'&&env.DB&&m==='POST')return taxaMudou(req,env);
   if(p==='/conta/taxas'&&env.DB&&m==='GET')return taxasMudadas(env);
   const s=await sessao(req,env).catch(x=>{if(/no such table/.test(x.message))return null;throw x});
-  if(p==='/conta/eu'&&m==='GET')return json({fornecedores:L,conta:s&&{email:s.email,foto:!!s.foto,avisos:podeAvisar(env)?await temAvisos(env,s.conta):null}});
+  if(p==='/conta/eu'&&m==='GET')return json({fornecedores:L,conta:s&&{email:s.email,foto:!!s.foto}});
   if(!s)return json({erro:'sessao'},401);
   if(p==='/conta/foto'&&m==='GET')return foto(s);
   if(p==='/conta/carteira'&&m==='GET'){const c=await env.DB.prepare('SELECT versao,conteudo FROM carteiras WHERE conta=?').bind(s.conta).first();return json(c?{versao:c.versao,dados:await desencripta(env,s.conta,c.conteudo)}:{versao:0,dados:{deps:[]}})}
   if(p==='/conta/carteira'&&m==='PUT')return guardar(req,env,s);
-  if(p==='/conta/avisos'&&m==='POST')return ligarAvisos(req,env,s,url.origin);
   if(p==='/conta/sair'&&m==='POST'){await env.DB.prepare('DELETE FROM sessoes WHERE resumo=?').bind(await resumo(s.token)).run();return fecha()}
-  if(p==='/conta/apagar'&&m==='POST'){await comTabelas(env,()=>env.DB.batch([env.DB.prepare('DELETE FROM avisos WHERE conta=?').bind(s.conta),env.DB.prepare('DELETE FROM carteiras WHERE conta=?').bind(s.conta),env.DB.prepare('DELETE FROM sessoes WHERE conta=?').bind(s.conta)]));return fecha()}
+  if(p==='/conta/apagar'&&m==='POST'){await env.DB.batch([env.DB.prepare('DELETE FROM carteiras WHERE conta=?').bind(s.conta),env.DB.prepare('DELETE FROM sessoes WHERE conta=?').bind(s.conta)]);return fecha()}
   return json({erro:'caminho'},404);
 }
-export default{async fetch(req,env){try{return await responder(req,env)}catch(x){console.error(x?.message);return json({erro:'servidor'},500)}},async scheduled(_,env){await avisar(env)}};
+export default{async fetch(req,env){try{return await responder(req,env)}catch(x){console.error(x?.message);return json({erro:'servidor'},500)}}};

@@ -60,10 +60,6 @@ Precisa destes segredos no painel da Cloudflare (Workers > zolana > Settings > V
 | `GOOGLE_ID`, `GOOGLE_SEGREDO` | Cliente OAuth do Google, com o endereço de retorno `https://zolana.nevesfpk.workers.dev/conta/volta/google` |
 | `MICROSOFT_ID`, `MICROSOFT_SEGREDO` | Registo na Microsoft, com `https://zolana.nevesfpk.workers.dev/conta/volta/microsoft` |
 
-| `BREVO_CHAVE` | Chave de API da Brevo, que envia os avisos de vencimento |
-| `AVISOS_REMETENTE` | E-mail de quem envia, confirmado na Brevo em Senders |
-
-Sem as duas últimas, os avisos por e-mail não aparecem no site. O servidor verifica os vencimentos de hora a hora, durante o dia.
 
 Os avisos de "Esta taxa mudou?" lêem-se em `/conta/taxas`. Não mudam o site: servem de lista de trabalho para a revisão mensal.
 

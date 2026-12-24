@@ -8,11 +8,10 @@
   "assets": { "directory": "./dist", "not_found_handling": "404-page", "run_worker_first": ["/conta/*"] },
   // Sem database_id: a primeira publicação cria a base de dados e as seguintes usam a mesma
   "d1_databases": [{ "binding": "DB", "database_name": "zolana-carteira" }],
-  // Avisos de vencimento: de hora a hora, das 7h23 às 21h23 em Luanda (UTC+1)
-  "triggers": { "crons": ["23 6-20 * * *"] },
-  "vars": { "ENDERECO": "https://zolana.nevesfpk.workers.dev" },
+  // Lista vazia: sem tarefas programadas. Sem esta linha, uma tarefa antiga continuaria a correr
+  "triggers": { "crons": [] },
   // Avisos de taxas: no máximo 10 por minuto de cada ligação
   "ratelimits": [{ "name": "LIMITE", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
-  // Segredos postos no painel da Cloudflare, nunca aqui: CARTEIRA_CHAVE, GOOGLE_ID, GOOGLE_SEGREDO, MICROSOFT_ID, MICROSOFT_SEGREDO, BREVO_CHAVE, AVISOS_REMETENTE
+  // Segredos postos no painel da Cloudflare, nunca aqui: CARTEIRA_CHAVE, GOOGLE_ID, GOOGLE_SEGREDO, MICROSOFT_ID, MICROSOFT_SEGREDO
   "observability": { "enabled": true }
 }

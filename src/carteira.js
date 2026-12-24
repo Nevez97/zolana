@@ -10,7 +10,7 @@ const ENTRADA={cancelada:'Cancelaste a entrada. Podes tentar outra vez.',expirou
 let E={ecra:'carrega',forn:[],conta:null,versao:0,dados:null,demo:false,aviso:'',per:'ano',hist:false},pre=null,visto=false;
 const em=p=>location.pathname.startsWith(p),ir=p=>dispatchEvent(new CustomEvent('zolana:ir',{detail:p}));
 const pede=async(p,m='GET',c)=>{const r=await fetch('/conta/'+p,{method:m,cache:'no-store',...(c?{headers:{'Content-Type':'application/json'},body:JSON.stringify(c)}:{})});let j={};try{j=await r.json()}catch{}return{s:r.status,j}};
-const fechaTudo=()=>Object.assign(E,{avt:'',dados:null,demo:false,conta:null,versao:0});
+const fechaTudo=()=>Object.assign(E,{dados:null,demo:false,conta:null,versao:0});
 
 async function carrega(){
   visto=true;
@@ -29,6 +29,7 @@ async function carrega(){
 }
 // Grava a Carteira; o servidor encripta antes de guardar. Se falhar, o ecrã fica com o que está guardado
 async function grava(novo){
+  await fila;novo={...E.dados,...novo};
   if(E.demo){E.dados=novo;return true}
   try{
     const {s,j}=await pede('carteira','PUT',{versao:E.versao,dados:novo});
@@ -86,31 +87,58 @@ function melhor(x){
   const c=x.noFim,m=melhorNormal(c,x.p.d,x.p.seg||'p'),y=juro(c,x.p.ts,x.p.d,x.p.d)*(1-IAC);
   return m&&m.ganho>y*1.01?`<span class="k-me">Se renovares igual, ganhas ${kz(y)} em ${x.p.d} dias. No ${esc(m.o.b)}, o ${esc(m.o.n)} dá ${kz(m.ganho)} no mesmo tempo.</span>`:'';
 }
-// Só aparece quando o envio de e-mail está configurado no servidor
-const avisosHtml=()=>E.conta.avisos==null?'':`<div class="chk k-avs"><label><input type="checkbox" data-avisos ${E.conta.avisos?'checked':''}> Avisar-me por e-mail 15 e 3 dias antes de um depósito vencer</label><p class="sm mut" id="k-avt" role="status">${E.avt||'O e-mail diz o banco e a data, nunca os valores. Podes desligar quando quiseres.'}</p></div>`;
-async function avisos(c){
-  const quer=c.checked;c.disabled=true;E.avt='Um momento…';$('k-avt').textContent=E.avt;
-  try{const {s,j}=await pede('avisos','POST',{ligado:quer});
-    if(s===200){E.conta.avisos=j.avisos;E.avt=quer?`Avisos ligados. Enviámos um e-mail de confirmação para ${esc(E.conta.email)}. Se não o vires, procura no spam.`:'Avisos desligados.'}
-    else if(s===401){fechaTudo();return porta('A tua sessão terminou. Entra outra vez.')}
-    else E.avt=j.erro==='entrar'?'Para confirmarmos o teu e-mail, sai da conta, entra outra vez e volta a ligar os avisos.':'Não conseguimos enviar o e-mail de confirmação. Tenta outra vez mais tarde.';
-  }catch{E.avt='Verifica a internet e tenta outra vez.'}
-  desenha();document.querySelector('[data-avisos]')?.focus({preventScroll:true});
-}
-const conta=()=>E.demo?'':`<section class="band soft"><div class="in"><h2>Conta e segurança</h2><p class="mut">Entraste com ${esc(E.conta.email)}. Os teus depósitos ficam encriptados na base de dados. Num aparelho partilhado, sai da conta no fim.</p>${avisosHtml()}<div class="chips"><button type="button" data-k="csv">Descarregar os meus dados</button><button type="button" data-k="sair">Sair da conta</button><button type="button" data-k="apagar">Apagar tudo</button></div></div></section>`;
+const conta=()=>E.demo?'':`<section class="band soft"><div class="in"><h2>Conta e segurança</h2><p class="mut">Entraste com ${esc(E.conta.email)}. Os teus depósitos ficam encriptados na base de dados. Num aparelho partilhado, sai da conta no fim.</p><div class="chips"><button type="button" data-k="csv">Descarregar os meus dados</button><button type="button" data-k="sair">Sair da conta</button><button type="button" data-k="apagar">Apagar tudo</button></div></div></section>`;
 // Página de entrada
 function entrada(av=''){
   $('e-av').textContent=av;
   $('e-f').innerHTML=E.forn.map(f=>`<a class="k-en" href="/conta/entrar/${f}">${logo[f]}<span>Entrar com ${FORN[f][0]}</span></a>`).join('');
 }
+// Notificações: o sino mostra quantas há por ler e abre a lista. Calculam-se aqui, a partir da Carteira
+const sino=$('sino'),lista=document.createElement('div');lista.id='s-p';lista.hidden=true;lista.setAttribute('role','region');lista.setAttribute('aria-label','Notificações');sino.after(lista);
+let fila=Promise.resolve();
+const LOCAL='zolana-lidas',lidas=()=>{if(E.dados)return E.dados.vistas||[];try{return JSON.parse(localStorage.getItem(LOCAL))||[]}catch{return[]}};
+// Enquanto a Carteira não abre, não se sabe o que mostrar
+const notas=()=>E.conta&&!E.dados?[]:notificacoes(E.dados?.deps??null,hojeN(),DADOS.mudancas);
+const haDias=d=>d==null?'':d===hojeN()?'hoje':d===hojeN()-1?'ontem':dt(d);
+const TX=v=>v==null?'sem taxa':pc(v);
+const TEXTO={
+  vence:({x})=>[`${x.p.n} ${x.faltam===1?'vence amanhã':`vence daqui a ${x.faltam} dias`}`,`A ${dt(x.vence)}. ${x.recebido?'Falta receberes':'Recebes'} ${kz(x.noFim)}. ${renTxt(x.p)}.${melhor(x)}`],
+  venceu:({x,c})=>[`${x.p.n} venceu`,`Rendeu ${kz(c.liq)}. ${x.p.ren==='n'?'O dinheiro já está livre para voltares a aplicar.':'Deve ter renovado sozinho. Confirma no banco.'}`],
+  juros:({x,liq})=>[`Juros de ${x.p.n}`,`Deves ter recebido ${kz(liq)} na tua conta.`],
+  taxas:({m,b})=>[`${b} mudou ${m.length===1?'uma taxa':m.length+' taxas'}`,m.slice(0,3).map(y=>`${esc(y.nome)}: de ${TX(y.de)} para ${TX(y.para)}`).join('<br>')+(m.length>3?`<br>E mais ${m.length-3}`:'')],
+  garantia:({b})=>[`Mais de ${kz(FGD)} no ${b}`,'O fundo de garantia só cobre até esse valor por pessoa em cada banco.']
+};
+function contaSino(){const v=new Set(lidas()),n=notas().filter(x=>!v.has(x.k)).length,b=sino.querySelector('b');b.hidden=!n;b.textContent=n>9?'9+':n;const t=n?`Notificações, ${n} por ler`:'Notificações';sino.setAttribute('aria-label',t);sino.title=t}
+function abreSino(a){
+  lista.hidden=!a;sino.setAttribute('aria-expanded',a);if(!a)return;
+  abreMenu(false);const L=notas(),v=new Set(lidas());
+  lista.innerHTML=`<h2 tabindex="-1">Notificações</h2>${L.length?`<ul>${L.map(n=>{const [t,c]=TEXTO[n.tipo](n),nova=!v.has(n.k);return`<li class="${nova?'nova':''}"><button type="button" data-n="${n.tipo}">${icone2(n.b)}<span><b>${nova?'<span class="k-oc">Por ler: </span>':''}${esc(t)}</b><span class="tx">${c}</span><span class="sm mut">${[LOGOS[n.b]||n.tipo==='taxas'?esc(n.b):'',haDias(n.dia)].filter(Boolean).join(', ')}</span></span></button></li>`}).join('')}</ul>`:`<p class="mut">${E.conta&&!E.dados?'Não conseguimos abrir a tua Carteira. Tenta outra vez daqui a pouco.':'Não tens notificações.'}</p>`}<p class="sm mut pe-n">${E.dados?'Avisamos-te aqui 15 e 3 dias antes de um depósito vencer, quando recebes juros e quando os teus bancos mudam as taxas.':E.conta?'':'Entra na tua conta para receberes aqui os avisos dos teus depósitos. <button type="button" class="lnk seta" data-n="entrar">Entrar</button>'}</p>`;
+  lista.querySelector('h2').focus({preventScroll:true});lista.scrollTop=0;
+  if(L.some(n=>!v.has(n.k)))lida(L.map(n=>n.k));
+}
+// Guarda o que já foi lido: na Carteira, para valer em todos os aparelhos, ou neste navegador se não houver login
+function lida(K){
+  if(!E.dados){try{localStorage.setItem(LOCAL,JSON.stringify(K))}catch{}return contaSino()}
+  const poe=()=>{E.dados={...E.dados,vistas:K}};poe();contaSino();
+  if(E.demo)return;
+  fila=fila.then(async()=>{for(let i=0;i<2&&E.dados&&!E.demo;i++){
+    const {s,j}=await pede('carteira','PUT',{versao:E.versao,dados:E.dados});
+    if(s===200){E.versao=j.versao;return}if(s!==409)return;
+    const c=await pede('carteira');if(c.s!==200||!E.dados)return;E.versao=c.j.versao;E.dados=c.j.dados;poe();desenha()}}).catch(()=>{});
+}
+sino.addEventListener('click',()=>abreSino(lista.hidden));
+lista.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;abreSino(false);const n=b.dataset.n;if(n==='entrar')ir('/entrar/');else if(n==='taxas')location.href='/alteracoes/';else ir('/carteira/')});
+document.addEventListener('click',e=>{if(!lista.hidden&&!lista.contains(e.target)&&!sino.contains(e.target))abreSino(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lista.hidden){abreSino(false);sino.focus()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)contaSino()});
 // Com sessão aberta, o círculo abre um menu com a Carteira e a saída, em qualquer ecrã
 const menu=document.createElement('div');menu.id='c-m';menu.hidden=true;$('conta').after(menu);
-const abreMenu=a=>{menu.hidden=!a;if(E.conta)$('conta').setAttribute('aria-expanded',a)};
+const abreMenu=a=>{menu.hidden=!a;if(a&&!lista.hidden)abreSino(false);if(E.conta)$('conta').setAttribute('aria-expanded',a)};
 $('conta').addEventListener('click',e=>{if(!E.conta)return;e.preventDefault();abreMenu(menu.hidden);if(!menu.hidden)menu.querySelector('button').focus()});
 menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;abreMenu(false);if(b.dataset.m==='sair')sai('sair');else ir('/carteira/')});
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!$('conta').contains(e.target))abreMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){abreMenu(false);$('conta').focus()}});
-function topo(){const c=$('conta'),e=E.conta&&(E.conta.email||'A tua conta');
+function topo(){contaSino();const c=$('conta'),e=E.conta&&(E.conta.email||'A tua conta');
   c.toggleAttribute('data-ecra',!e);menu.hidden=true;menu.innerHTML=e?`<p>${esc(e)}</p><button type="button" data-m="carteira">A minha Carteira</button><button type="button" data-m="sair">Sair da conta</button>`:'';
   if(e){c.setAttribute('role','button');c.setAttribute('aria-expanded','false')}else{c.removeAttribute('role');c.removeAttribute('aria-expanded')}
   c.classList.toggle('on',!!e);c.textContent=e?[...e][0].toUpperCase():'Entrar';
@@ -120,6 +148,7 @@ function topo(){const c=$('conta'),e=E.conta&&(E.conta.email||'A tua conta');
 const porta=av=>{E.ecra='entrar';E.aviso='';if($('k-d').open)$('k-d').close();desenha();topo();entrada(av);ir('/entrar/')};
 $('e-sem').addEventListener('click',()=>{try{sessionStorage.setItem('zolana-sem','1');sessionStorage.removeItem('zolana-pre')}catch{}pre=null;history.replaceState(null,'','/');ir('/')});
 function desenha(foco){
+  contaSino();
   const [a,b]=T[E.ecra]();$('k-topo').innerHTML=E.ecra==='painel'?a:`<p>${a}</p>`;$('k-c').innerHTML=b;
   if(foco){scrollTo({top:0});($('k-h1')).focus({preventScroll:true})}
 }
@@ -222,7 +251,7 @@ $('v-carteira').addEventListener('click',e=>{const b=e.target.closest('button');
   if(b.dataset.mes){const [m,r,p]=b.dataset.t.split('|');document.querySelectorAll('[data-mes]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('k-le').innerHTML=`<b>${m}</b><span><i style="--c:var(--hot)"></i>Recebido <b>${r}</b></span><span><i style="--c:var(--c2)"></i>Previsto <b>${p}</b></span>`;return}
   const f=ACC[b.dataset.k];if(f)f(E.dados?.deps.find(p=>p.id===b.dataset.i),b)});
 $('v-carteira').addEventListener('submit',e=>{e.preventDefault();const f=e.target;ocupa(f,()=>FORMS[f.dataset.k](f))});
-$('v-carteira').addEventListener('change',e=>{if(e.target.matches('[data-avisos]'))return avisos(e.target);const i=e.target.id;if(i==='f-b'){opcoes('');$('f-n').value=''}else if(i==='f-o')escolhe();else if(i==='f-pag')pagRen()});
+$('v-carteira').addEventListener('change',e=>{const i=e.target.id;if(i==='f-b'){opcoes('');$('f-n').value=''}else if(i==='f-o')escolhe();else if(i==='f-pag')pagRen()});
 $('v-carteira').addEventListener('input',e=>{const i=e.target.id;if(i==='f-cap'||i==='l-j'){const v=lerK(i);e.target.value=e.target.value.trim()?num(v):'';if(i==='f-cap'&&$('f-o').value.includes('|')&&$('f-t').value===$('k-d')._t)escolhe()}});
 // Voltar atrás no navegador depois de sair não pode mostrar valores antigos
 addEventListener('pageshow',e=>{if(e.persisted&&E.dados&&!E.demo){fechaTudo();E.ecra='carrega';desenha();carrega()}});
@@ -231,5 +260,5 @@ try{pre=JSON.parse(sessionStorage.getItem('zolana-pre')||'null')}catch{}
 addEventListener('zolana:guardar',e=>{pre=e.detail;if(E.ecra==='painel'&&E.dados){pre=null;formulario(null,e.detail)}else try{sessionStorage.setItem('zolana-pre',JSON.stringify(pre))}catch{}});
 $('k-d').addEventListener('close',()=>{try{sessionStorage.removeItem('zolana-pre')}catch{}});
 // A sessão só se confirma quando faz falta: na Carteira, na entrada ou se este navegador já entrou
-const ecra=()=>{if(!visto&&(em('/carteira')||em('/entrar')||ENTROU.sim()))carrega()};addEventListener('zolana:ecra',ecra);ecra();
+const ecra=()=>{if(!visto&&(em('/carteira')||em('/entrar')||ENTROU.sim()))carrega()};addEventListener('zolana:ecra',ecra);contaSino();ecra();
 }

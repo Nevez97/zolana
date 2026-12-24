@@ -71,3 +71,23 @@ function porMes(ganhos,previstos,hoje,antes=6,depois=6){
   for(const g of previstos){const x=em[textoDia(g.dia).slice(0,7)];if(x)x.previsto+=g.liq}
   return L;
 }
+// Notificações: primeiro o que está a vencer, depois da mais recente para a mais antiga. k identifica cada uma, para se saber quais já foram lidas
+// tipo: vence (a 15 e a 3 dias) | venceu | juros (pagos durante o prazo) | taxas (o banco mudou) | garantia (acima do fundo)
+// deps null: pessoa sem login, que só vê as mudanças de taxas
+function notificacoes(deps,hoje,mudancas){
+  const N=[];
+  for(const p of deps||[]){
+    if(p.fim)continue;
+    const x=posicao(p,hoje),marco=x.estado!=='curso'?0:x.faltam<=3?3:x.faltam<=15&&p.d>15?15:0;
+    if(marco)N.push({k:`${p.id}:${x.vence}:${marco}`,tipo:'vence',b:p.b,dia:Math.max(x.ini,x.vence-marco),x});
+    for(const c of periodos(p,hoje)){
+      if(c.fim<=hoje&&hoje-c.fim<=30)N.push({k:`${p.id}:${c.fim}:fim`,tipo:'venceu',b:p.b,dia:c.fim,x,c});
+      if(pagDe(p)!=='d')for(const g of c.pagos)if(g.dia<=hoje&&hoje-g.dia<=30&&g.dia<c.fim)N.push({k:`${p.id}:${g.dia}:juros`,tipo:'juros',b:p.b,dia:g.dia,x,liq:g.liq});
+    }
+  }
+  const meus=deps&&new Set(deps.map(p=>p.b)),T={};
+  for(const m of mudancas||[]){const dia=diaDe(m.data);if(hoje-dia<=60&&(!meus||meus.has(m.banco)))(T[`tx:${m.data}:${m.banco}`]??={k:`tx:${m.data}:${m.banco}`,tipo:'taxas',b:m.banco,dia,m:[]}).m.push(m)}
+  N.push(...Object.values(T));
+  if(deps)for(const b of carteira(deps,hoje).acimaFgd)N.push({k:'fgd:'+b,tipo:'garantia',b,dia:null});
+  return N.sort((a,b)=>(b.tipo==='vence')-(a.tipo==='vence')||(b.dia??0)-(a.dia??0));
+}
