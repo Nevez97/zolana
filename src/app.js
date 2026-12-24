@@ -106,10 +106,10 @@ function linhas(e,cs,HH){
   cs.forEach((s,i)=>{const P=[];const n=180;for(let j=0;j<=n;j++){const x=HH*j/n;P.push(X(x).toFixed(1)+','+Y(valorEm(s,x)-s.cap).toFixed(1))}
     h+=`<polyline points="${P.join(' ')}" fill="none" stroke="${cores[i]}" stroke-dasharray="${tracos[i]}" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(s.fim)}" cy="${Y(s.ganho)}" r="5" fill="${cores[i]}"/>`});
   // Logótipo no fim de cada linha; quando ficam muito perto, afastam-se na vertical para não se taparem
-  const D=40,m=cs.map((s,i)=>({s,i,x:X(s.fim),y:Y(s.ganho)})).sort((a,b)=>a.y-b.y);
+  const D=34,m=cs.map((s,i)=>({s,i,x:X(s.fim),y:Y(s.ganho)})).sort((a,b)=>a.y-b.y);
   for(let v=0;v<40;v++)for(let j=1;j<m.length;j++){const f=D-(m[j].y-m[j-1].y);if(f>0){m[j-1].y-=f/2;m[j].y+=f/2}}
   const cima=m.length?Math.max(0,20-m[0].y):0;
-  for(const p of m){const lg=LOGOS[p.s.o.b];h+=`<g><title>${p.s.o.b}, ${p.s.o.n}: +${kz(p.s.ganho)}</title>${lg?`<circle cx="${p.x}" cy="${p.y+cima}" r="17" fill="#fff" stroke="${cores[p.i]}" stroke-width="3"/><image href="${lg.i}" x="${p.x-10}" y="${p.y+cima-10}" width="20" height="20"/>`:''}<text x="${X(HH)+(lg?25:12)}" y="${p.y+cima+5}" style="font:600 ${pq?13:16}px Outfit,sans-serif">${tx(p.s)}</text></g>`}
+  for(const p of m){const lg=LOGOS[p.s.o.b];h+=`<g><title>${p.s.o.b}, ${p.s.o.n}: +${kz(p.s.ganho)}</title>${lg?`<circle cx="${p.x}" cy="${p.y+cima}" r="14" fill="#fff" stroke="${cores[p.i]}" stroke-width="2.5"/><image href="${lg.i}" x="${p.x-8}" y="${p.y+cima-8}" width="16" height="16"/>`:''}<text x="${X(HH)+(lg?21:12)}" y="${p.y+cima+5}" style="font:600 ${pq?13:16}px Outfit,sans-serif">${tx(p.s)}</text></g>`}
   e.innerHTML=h+'<g class="mira"></g>';
   e._g={cs,HH,X,Y,t,b:H-b};if(e._d>HH)e._d=null;ler(e,e._d);
 }
@@ -129,11 +129,14 @@ for(const id of['cht','q-cht']){const e=$(id),em=x=>{const g=e._g;if(!g)return;c
   e.addEventListener('keydown',v=>{const g=e._g;if(!g)return;const p=Math.max(1,Math.round(g.HH/50)),n=e._d??g.HH,k={ArrowRight:n+p,ArrowUp:n+p,ArrowLeft:n-p,ArrowDown:n-p,PageUp:n+p*5,PageDown:n-p*5,Home:0,End:g.HH}[v.key];if(k==null)return;v.preventDefault();ler(e,Math.min(g.HH,Math.max(0,k)))});
 }
 // Empate: a mesma taxa tal como é mostrada, com duas casas decimais
+let przT=false;$('prz-m').addEventListener('click',()=>{przT=!przT;draw()});
 function prazos(of){
   const g={};
   for(const o of of)if(!gr(o))for(const d of Object.keys(o.tx)){const t=taxas(o,+d,S.v,segDe(o));if(t)(g[{92:90,182:180}[d]||+d]??=[]).push({m:media(t),o,d:+d})}
   const r=Object.entries(g).sort((a,b)=>a[0]-b[0]).map(([k,l])=>{const m=Math.max(...l.map(x=>x.m)),e=l.filter(x=>pc(x.m)===pc(m));return{m,d:e.some(x=>x.d===+k)?+k:e[0].d,e:e.sort((a,b)=>a.o.b.localeCompare(b.o.b,'pt')||a.o.n.localeCompare(b.o.n,'pt'))}}),mx=Math.max(...r.map(x=>x.m),1);
-  $('prz').innerHTML=r.map(x=>`<div class="pz"><b>${x.d} dias</b><strong>${pc(x.m)}</strong><div class="track"><i style="width:${x.m/mx*100}%"></i></div>${x.e.length>1?`<p class="sm mut">${x.e.length} depósitos empatados</p>`:''}<ul>${x.e.map(({o,d})=>`<li>${icone(o.b)}<span>${o.b}, ${o.n}${d!==x.d?` a ${d} dias`:''}${[soPara(o),o.novo].filter(Boolean).map(t=>`<span class="sm warn">${t}</span>`).join('')}</span></li>`).join('')}</ul></div>`).join('')||'<p>Nenhuma oferta para este montante com estes filtros.</p>';
+  // Primeiro os prazos mais usados; os outros ficam atrás do botão
+  const mc=r.filter(x=>[30,90,180,365].includes(x.d)||x.d>400),V=przT||mc.length<3?r:mc;$('prz-m').hidden=mc.length<3||mc.length===r.length;$('prz-m').textContent=przT?'Mostrar só os prazos mais usados':`Mostrar os ${r.length} prazos`;$('prz-m').setAttribute('aria-expanded',przT);
+  $('prz').innerHTML=V.map(x=>`<div class="pz"><b>${x.d} dias</b><div class="pt"><b class="d" hidden>${x.d} dias</b><strong>${pc(x.m)}</strong><div class="track"><i style="width:${x.m/mx*100}%"></i></div></div><ul>${x.e.map(({o,d})=>`<li>${icone(o.b)}<span>${o.b}, ${o.n}${d!==x.d?` a ${d} dias`:''}${[soPara(o),o.novo].filter(Boolean).map(t=>`<span class="sm warn">${t}</span>`).join('')}</span></li>`).join('')}</ul></div>`).join('')||'<p>Nenhuma oferta para este montante com estes filtros.</p>';
 }
 // Simulador de um banco
 let Q={v:1e6,b:'Atlântico',n:12,u:'m',o:'',t:10,s:'p',r:'r'},qs=null;
@@ -142,6 +145,7 @@ try{Object.assign(Q,JSON.parse(localStorage.getItem('zolana-sim')||'{}'))}catch{
 if(DADOS.bancos.some(b=>b.nome===Q.b)&&!DPS.some(o=>o.b===Q.b))Object.assign(Q,{b:'Atlântico',o:''});
 $('q-b').innerHTML=[...new Set(DPS.map(o=>o.b))].sort((a,b)=>a.localeCompare(b,'pt')).map(b=>`<option>${b}</option>`).join('')+'<option value="*">Outro banco (indico a taxa)</option>';
 const lerN=t=>parseFloat(String(t).replace(',','.'))||0, tempo=()=>Q.n+' '+({d:['dia','dias'],m:['mês','meses'],a:['ano','anos']})[Q.u][Q.n===1?0:1];
+let altT=false;$('q-am').addEventListener('click',()=>{altT=!altT;sim()});
 function sim(){
   try{localStorage.setItem('zolana-sim',JSON.stringify(Q))}catch{}
   const H=emDias(Q.n,Q.u),out=Q.b==='*',act=document.activeElement?.id;
@@ -170,7 +174,8 @@ function sim(){
   $('per').innerHTML='<thead><tr><th>Dias</th><th>Capital</th><th>Taxa</th><th>Juros</th><th>Imposto</th><th>Ganho</th></tr></thead><tbody>'+(cut?L.slice(0,6).map(ln).join('')+`<tr><td colspan="6" style="text-align:left">Mais ${L.length-7} períodos iguais, com o capital a crescer</td></tr>`+ln(L.at(-1)):L.map(ln).join(''))+'</tbody>';
   const alt=ops.filter(x=>x!==s);
   $('q-outros').hidden=!alt.length;
-  $('q-alt').innerHTML=alt.map(x=>`<div class="alt"><div><b>${x.o.n}</b><br>${x.d} dias a ${pc(x.bruta)}${x.cic.length>1?`, ${x.cic.length} vezes`:''}${x.o.novo?`<br><span class="sm warn">${x.o.novo}</span>`:''}</div><strong>+${kz(x.ganho)}</strong><button data-o="${key(x)}">Simular este</button></div>`).join('');
+  $('q-am').hidden=alt.length<=6;$('q-am').textContent=altT?'Mostrar menos':`Mostrar as ${alt.length} opções`;
+  $('q-alt').innerHTML=(altT?alt:alt.slice(0,6)).map(x=>`<div class="alt"><div><b>${x.o.n}</b><br><span class="sm mut">${x.d} dias a ${pc(x.bruta)}${x.cic.length>1?`, ${x.cic.length} vezes`:''}</span>${x.o.novo?`<br><span class="sm warn">${x.o.novo}</span>`:''}</div><strong>+${kz(x.ganho)}</strong><button data-o="${key(x)}">Simular este</button></div>`).join('');
   graf2();
 }
 function graf2(){if(qs)linhas($('q-cht'),[qs],emDias(Q.n,Q.u))}

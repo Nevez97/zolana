@@ -26,7 +26,7 @@
 <p class="leit" id="q-cht-l"></p>
 <div class="scroll"><table id="per"></table></div>
 </div></section>
-<section class="band soft" id="q-outros"><div class="in"><h2>Outras opções neste banco</h2><p class="mut">Para o mesmo valor e o mesmo tempo.</p><div id="q-alt"></div></div></section>
+<section class="band soft" id="q-outros"><div class="in"><h2>Outras opções neste banco</h2><p class="mut">Para o mesmo valor e o mesmo tempo.</p><div id="q-alt"></div><button type="button" id="q-am" style="margin-top:14px"></button></div></section>
 </div>
 <section class="band"><div class="in"><p class="sm mut" style="margin:0">Taxas lidas nos sites dos bancos. Última leitura: <span class="ul"></span>. Confirma com o banco antes de aplicar. <a data-ecra href="/">Ver fontes e regras de cálculo</a></p></div></section>
 </main>
@@ -41,11 +41,11 @@
 <main>
 <section class="band" style="padding-bottom:0"><div class="in"><div class="top">
 <div>
-<div class="sn" style="margin:0 0 32px"><span class="tt" id="sg-l">Que depósitos queres ver?</span><div class="chips" role="group" aria-labelledby="sg-l"><button type="button" data-seg="t">Todos</button><button type="button" data-seg="p">Particulares</button><button type="button" data-seg="e">Empresas</button></div></div>
+<div class="sn" style="margin:0 0 32px"><span class="tt" id="sg-l">Que depósitos queres ver?</span><div class="chips seg" role="group" aria-labelledby="sg-l"><button type="button" data-seg="t">Todos</button><button type="button" data-seg="p">Particulares</button><button type="button" data-seg="e">Empresas</button></div></div>
 <label for="tempo" class="tt">Quando precisas do dinheiro? <output id="tempo-o" for="tempo"></output></label>
 <input type="range" id="tempo" min="0" step="1">
 <div class="chips" id="hors" role="group" aria-label="Tempos rápidos"></div>
-<div id="w-pr" class="sn"><span class="tt" id="pr-l">És cliente Premium de algum banco?</span><div class="chips" role="group" aria-labelledby="pr-l"><button type="button" data-pr="0">Não</button><button type="button" data-pr="1">Sim</button></div><p class="sm mut">Alguns depósitos só estão abertos a esses clientes.</p></div>
+<div id="w-pr" class="sn"><span class="tt" id="pr-l">És cliente Premium de algum banco?</span><div class="chips seg" role="group" aria-labelledby="pr-l"><button type="button" data-pr="0">Não</button><button type="button" data-pr="1">Sim</button></div><p class="sm mut">Alguns depósitos só estão abertos a esses clientes.</p></div>
 </div>
 <div class="best" id="best" aria-live="polite"></div>
 </div>
@@ -94,6 +94,7 @@
 <div class="cf"><div><h2>Melhor taxa em cada prazo</h2>
 <p class="mut">Taxa anual bruta mais alta, entre as confirmadas, para o teu montante, com os filtros acima, seja qual for o tempo que escolheste. Quando há empate, mostramos todos.</p></div><img class="fig" src="/img/cofre.webp" width="338" height="336" alt=""></div>
 <div id="prz"></div>
+<button type="button" id="prz-m" style="margin-top:14px"></button>
 </div></section>
 
 <section class="band"><div class="in">
