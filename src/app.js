@@ -5,8 +5,8 @@ const logotipo=b=>LOGOS[b]?`<img class="bl" src="${LOGOS[b].l}" style="backgroun
 const dataPt=t=>t.split('-').reverse().join('/');
 {
 const $=i=>document.getElementById(i), nf=new Intl.NumberFormat('pt-PT',{maximumFractionDigits:0,useGrouping:'always'}), kz=v=>nf.format(Math.round(v)).replace(/\./g,' ')+' Kz', pc=v=>v.toLocaleString('pt-PT',{maximumFractionDigits:2})+'%';
-const HOR=[[91,'3 meses'],[183,'6 meses'],[365,'1 ano'],[730,'2 anos'],[1095,'3 anos'],[1825,'5 anos'],[3650,'10 anos']], TPS=[7,15,30,61,91,122,152,183,274,365,456,548,730,1095,1460,1825,2190,2555,2920,3285,3650], semP={q:'',bk:'',seg:'p',tmin:0,ref:false,lev:false,novo:false}, VAL=[[1e5,'100 mil'],[5e5,'500 mil'],[1e6,'1 milhão'],[5e6,'5 milhões'],[5e7,'50 milhões']];
-let S={v:1e6,h:365,prem:false,ord:'g',venc:'r',...semP,sel:null,tudo:false,ab:''};
+const HOR=[[91,'3 meses'],[183,'6 meses'],[365,'1 ano'],[730,'2 anos'],[1095,'3 anos'],[1825,'5 anos'],[3650,'10 anos']], TPS=[7,15,30,61,91,122,152,183,274,365,456,548,730,1095,1460,1825,2190,2555,2920,3285,3650], semP={q:'',bk:'',tmin:0,ref:false,lev:false,novo:false}, VAL=[[1e5,'100 mil'],[5e5,'500 mil'],[1e6,'1 milhão'],[5e6,'5 milhões'],[5e7,'50 milhões']];
+let S={v:1e6,h:365,seg:'p',prem:false,ord:'g',venc:'r',...semP,sel:null,tudo:false,ab:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem('zolana')||'{}'))}catch{}
 if(S.bk&&!DPS.some(o=>o.b===S.bk))S.bk='';
 const key=s=>s.o.id+'|'+s.d, cores=['var(--hot)','var(--c2)','var(--c3)'], tracos=['','11 5','3 4'], estilos=['solid','dashed','dotted'];
@@ -21,28 +21,31 @@ $('tempo').max=TPS.length-1;
 $('src-n').textContent=`Ver as fontes dos ${DPS.length} depósitos`;
 $('src').tBodies[0].innerHTML=DPS.map(o=>`<tr><td><span class="cel">${icone(o.b,'s')}<a href="${o.u}">${o.b}, ${o.n}</a></span></td><td>${kz(o.min)}${o.mine?` (empresas ${kz(o.mine)})`:''}</td><td>${Object.keys(o.tx).join(', ')} dias</td><td>${[o.conf&&`<span class="warn">${o.conf}</span>`,o.novo,o.obs].filter(Boolean).join('. ')||'Taxa na página do banco'}. Lido a ${dataPt(o.lido)}</td></tr>`).join('');
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const passa=o=>o.seg.includes(S.seg)&&(!S.bk||o.b===S.bk)&&(!S.lev||permite(o))&&(!S.novo||!o.novo)&&(!S.ref||o.ref===1)&&norm(o.b+' '+o.n).includes(norm(S.q.trim()));
-const nomeD=d=>{if(d<30)return d+' dias';const m=Math.round(d*12/365);return m%12?m+(m===1?' mês':' meses'):m/12+(m===12?' ano':' anos')}, nomeH=()=>nomeD(S.h), gr=o=>grupo(o,S.prem&&S.seg==='p');
-const GRUPO=['','Pedem uma condição especial'], condicao=o=>[o.req==='premium'&&'Só para clientes Premium',o.novo,o.conf].filter(Boolean);
-const modo=()=>S.venc==='i'?false:S.venc==='r'?true:(c,h)=>melhorNormal(c,h,S.seg);
+// Tipo de cliente: t todos, p particulares, e empresas. Em "todos", cada depósito é calculado como particular, salvo os que são só para empresas
+const segDe=o=>S.seg!=='t'?S.seg:o.seg==='e'?'e':'p', soPara=o=>S.seg==='p'?'':{p:'Só particulares',e:'Só empresas'}[o.seg]||'';
+const passa=o=>(S.seg==='t'||o.seg.includes(S.seg))&&(!S.bk||o.b===S.bk)&&(!S.lev||permite(o))&&(!S.novo||!o.novo)&&(!S.ref||o.ref===1)&&norm(o.b+' '+o.n).includes(norm(S.q.trim()));
+const nomeD=d=>{if(d<30)return d+' dias';const m=Math.round(d*12/365);return m%12?m+(m===1?' mês':' meses'):m/12+(m===12?' ano':' anos')}, nomeH=()=>nomeD(S.h), gr=o=>grupo(o,S.prem&&S.seg!=='e');
+const GRUPO=['','Pedem uma condição especial'], condicao=o=>[soPara(o),o.req==='premium'&&'Só para clientes Premium',o.novo,o.conf].filter(Boolean);
+const modo=o=>S.venc==='i'?false:S.venc==='r'?true:(c,h)=>melhorNormal(c,h,segDe(o));
 let lista=[];
-const minDe=o=>S.seg==='e'&&o.mine||o.min;
+const minDe=o=>segDe(o)==='e'&&o.mine||o.min;
 function draw(){
   try{localStorage.setItem('zolana',JSON.stringify(S))}catch{}
-  for(const i of['ord','seg','bk','venc','tmin'])$(i).value=S[i];
+  for(const i of['ord','bk','venc','tmin'])$(i).value=S[i];
   if(document.activeElement!==$('q'))$('q').value=S.q;
-  $('ref').checked=S.ref;$('tmin-o').textContent=pc(+S.tmin);$('tempo-o').textContent='Daqui a '+nomeH();$('w-pr').hidden=S.seg!=='p';
+  $('ref').checked=S.ref;$('tmin-o').textContent=pc(+S.tmin);$('tempo-o').textContent='Daqui a '+nomeH();$('w-pr').hidden=S.seg==='e';
   $('tempo').value=TPS.reduce((m,t,i)=>Math.abs(t-S.h)<Math.abs(TPS[m]-S.h)?i:m,0);$('tempo').setAttribute('aria-valuetext',nomeH());
   $('lev').checked=S.lev;$('novo').checked=S.novo;
   if(document.activeElement!==$('valor'))$('valor').value=S.v?nf.format(S.v).replace(/\./g,' '):'';
   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.v));
   document.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===S.h));
   document.querySelectorAll('[data-bk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bk===S.bk));
+  document.querySelectorAll('[data-seg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.seg===S.seg));
   document.querySelectorAll('[data-pr]').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.pr===S.prem));
   const of=DPS.filter(passa);
-  const cmp={g:(a,b)=>b.ganho-a.ganho||a.d-b.d,t:(a,b)=>b.bruta-a.bruta||b.ganho-a.ganho,d:(a,b)=>a.d-b.d||b.ganho-a.ganho,m:(a,b)=>minDe(a.o)-minDe(b.o)||b.ganho-a.ganho}[S.ord]||(()=>0), mo=modo();
+  const cmp={g:(a,b)=>b.ganho-a.ganho||a.d-b.d,t:(a,b)=>b.bruta-a.bruta||b.ganho-a.ganho,d:(a,b)=>a.d-b.d||b.ganho-a.ganho,m:(a,b)=>minDe(a.o)-minDe(b.o)||b.ganho-a.ganho}[S.ord]||(()=>0);
   // Uma linha por depósito, com o prazo que melhor serve a ordenação escolhida
-  lista=of.map(o=>Object.keys(o.tx).map(d=>simular(o,+d,S.v,S.h,mo,S.seg)).filter(x=>x&&x.bruta>=S.tmin).sort(cmp)[0]).filter(Boolean).sort((a,b)=>gr(a.o)-gr(b.o)||cmp(a,b));
+  lista=of.map(o=>Object.keys(o.tx).map(d=>simular(o,+d,S.v,S.h,modo(o),segDe(o))).filter(x=>x&&x.bruta>=S.tmin).sort(cmp)[0]).filter(Boolean).sort((a,b)=>gr(a.o)-gr(b.o)||cmp(a,b));
   const tres=lista.filter(s=>!gr(s.o)).sort((a,b)=>b.ganho-a.ganho||a.d-b.d).slice(0,3),top=tres[0];
   const alvo=S.v*(Math.pow(1+INFL,S.h/365)-1);
   $('best').innerHTML=top?`<div class="bh"><span>O melhor para ti em ${nomeH()}</span>${logotipo(top.o.b)}</div><div class="big">+${kz(top.ganho)}</div><p style="margin:0"><b>${top.o.b}, ${top.o.n}</b></p>${condicao(top.o).map(t=>`<p class="sm warn" style="margin:4px 0 0">${t}</p>`).join('')}<dl><div><dt>Prazo</dt><dd>${top.d} dias${top.cic.length>1?`, ${top.cic.length} vezes`:''}</dd></div><div><dt>Taxa anual bruta</dt><dd>${pc(top.bruta)}</dd></div><div><dt>Ficas com</dt><dd>${kz(top.total)}</dd></div><div><dt>Levantar antes</dt><dd>${top.o.semlev?'Por confirmar':top.o.lev?'Permite':'Não permite'}</dd></div></dl><p class="sm mut">${top.ganho>=alvo?'Fica acima da inflação':'Fica abaixo da inflação'}: a ${pc(INFL*100)} ao ano, precisavas de ganhar ${kz(alvo)} para manter o poder de compra.${S.v>FGD?' O fundo de garantia só cobre até 12 500 000 Kz por pessoa em cada banco.':''}</p><button type="button" class="cta" id="b-sim" data-s="${key(top)}">Simular este depósito</button><div style="text-align:center;margin-top:8px"><button type="button" class="lnk" id="b-lista">Ver todos os depósitos</button></div>`
@@ -59,13 +62,13 @@ function draw(){
   bancos();comp(sel);prazos(of);
 }
 function detalhe(s){
-  const o=s.o,mo=modo(),linhasP=Object.keys(o.tx).map(d=>{const t=taxas(o,+d,S.v,S.seg);if(!t)return`<tr><td>${d} dias</td><td colspan="3">Não aceita este valor</td></tr>`;const m=media(t);return`<tr class="${+d===s.d?'on':''}"><td>${d} dias</td><td>${pc(m)}</td><td>${pc(m*(1-IAC))}</td><td>+${kz(juro(S.v,t,+d,+d)*(1-IAC))}</td></tr>`}).join('');
-  const T=[183,365,730,1095,1825,3650].filter(h=>h>=s.d),proj=T.map(h=>{const x=simular(o,s.d,S.v,h,mo,S.seg);return`<tr class="${h===S.h?'on':''}"><td>${nomeD(h)}</td><td>+${kz(x.ganho)}</td><td>${kz(x.total)}</td></tr>`}).join('');
+  const o=s.o,mo=modo(o),linhasP=Object.keys(o.tx).map(d=>{const t=taxas(o,+d,S.v,segDe(o));if(!t)return`<tr><td>${d} dias</td><td colspan="3">Não aceita este valor</td></tr>`;const m=media(t);return`<tr class="${+d===s.d?'on':''}"><td>${d} dias</td><td>${pc(m)}</td><td>${pc(m*(1-IAC))}</td><td>+${kz(juro(S.v,t,+d,+d)*(1-IAC))}</td></tr>`}).join('');
+  const T=[183,365,730,1095,1825,3650].filter(h=>h>=s.d),proj=T.map(h=>{const x=simular(o,s.d,S.v,h,mo,segDe(o));return`<tr class="${h===S.h?'on':''}"><td>${nomeD(h)}</td><td>+${kz(x.ganho)}</td><td>${kz(x.total)}</td></tr>`}).join('');
   return`<div class="det"><div><h3>Todos os prazos</h3><table><thead><tr><th>Prazo</th><th>Bruta</th><th>Líquida</th><th>Ganho</th></tr></thead><tbody>${linhasP}</tbody></table></div><div><h3>Se estenderes o tempo</h3><table><thead><tr><th>Tempo</th><th>Ganhas</th><th>Ficas com</th></tr></thead><tbody>${proj}</tbody></table></div><div class="fx"><span><b>Mínimo</b>${kz(minDe(o))}</span><span><b>Reforços</b>${o.ref===1?'Permite':o.ref===0?'Não permite':'Por confirmar'}</span><span><b>Levantar antes</b>${levTxt(o).replace(/^Levantar antes /,'').replace(/^./,c=>c.toUpperCase())}</span><span><b>Lido a</b>${dataPt(o.lido)}</span><span><b>Fonte</b><a href="${o.u}">Página do banco</a></span></div>${o.obs?`<p>${o.obs}.</p>`:''}<p class="mut">${o.novo&&!o.ren?'Esta oferta não se repete: depois do vencimento, '+(S.venc==='t'?'a conta passa para o melhor depósito aberto a todos.':'o dinheiro fica parado na conta.'):S.venc==='i'?'Escolheste deixar parado: não há renovações na conta.':'As renovações supõem a mesma taxa e juntam os juros ao capital.'}</p></div>`;
 }
 function falta(of){
   if(!of.length||S.tmin>0)return 'Nenhum depósito cabe nestes filtros. Baixa a taxa mínima ou limpa os filtros.';
-  const m=of.map(o=>S.seg==='e'&&o.mine||o.min).filter(m=>m>S.v).sort((a,b)=>a-b)[0];
+  const m=of.map(minDe).filter(m=>m>S.v).sort((a,b)=>a-b)[0];
   const d=Math.min(...of.filter(o=>o.min<=S.v).flatMap(o=>Object.keys(o.tx).map(Number)));
   return d<Infinity&&d>S.h?`O prazo mais curto disponível é de ${d} dias. Escolhe mais tempo.`:m?`O mínimo mais baixo com estes filtros é ${kz(m)}.`:'Retira um filtro ou muda o tempo para veres opções.';
 }
@@ -111,7 +114,7 @@ for(const id of['cht','q-cht']){const e=$(id),em=x=>{const g=e._g;if(!g)return;c
 }
 function prazos(of){
   const g={};
-  for(const o of of)if(!gr(o))for(const d of Object.keys(o.tx)){const t=taxas(o,+d,S.v,S.seg);if(!t)continue;const k={92:90,182:180}[d]||+d,m=media(t);if(!g[k]||m>g[k].m)g[k]={m,o,d}}
+  for(const o of of)if(!gr(o))for(const d of Object.keys(o.tx)){const t=taxas(o,+d,S.v,segDe(o));if(!t)continue;const k={92:90,182:180}[d]||+d,m=media(t);if(!g[k]||m>g[k].m)g[k]={m,o,d}}
   const r=Object.entries(g).sort((a,b)=>a[0]-b[0]),mx=Math.max(...r.map(x=>x[1].m),1);
   $('prz').innerHTML=r.map(([,x])=>`<div class="pr">${icone(x.o.b)}<b>${x.d} dias</b><strong>${pc(x.m)}</strong><div class="track"><i style="width:${x.m/mx*100}%"></i></div><span class="sm">${x.o.b}, ${x.o.n}</span></div>`).join('')||'<p>Nenhuma oferta para este montante com estes filtros.</p>';
 }
@@ -183,10 +186,10 @@ $('valor').addEventListener('input',e=>{S.v=Math.min(+e.target.value.replace(/\D
 $('valor').addEventListener('blur',()=>setTimeout(()=>{$('valor').value=S.v?nf.format(S.v).replace(/\./g,' '):''}));
 const desce=i=>$(i).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 // Leva o depósito em destaque para o simulador, com o mesmo valor e tempo
-function irSim(k){const o=DPS.find(o=>o.id===k.split('|')[0]),h=S.h;Object.assign(Q,{v:S.v,b:o.b,o:k,s:S.seg,r:S.venc==='i'?'i':'r'},h%365===0?{n:h/365,u:'a'}:h>=30?{n:Math.round(h*12/365),u:'m'}:{n:h,u:'d'});sim();vai('/simulador/')}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){S.v=+b.dataset.v;S.sel=null}else if(b.dataset.pr){S.prem=b.dataset.pr==='1';S.sel=null}else if(b.dataset.s){irSim(b.dataset.s);return}else if(b.id==='b-lista'){desce('lista');return}else if(b.dataset.bk!=null){S.bk=S.bk===b.dataset.bk?'':b.dataset.bk;S.sel=null}else if(b.id==='cb-v'){desce('lado');return}else if(b.id==='cb-x')S.sel=null;else if(b.dataset.h){S.h=+b.dataset.h;S.sel=null}else if(b.dataset.ab)S.ab=S.ab===b.dataset.ab?'':b.dataset.ab;else if((b.id==='limpa'||b.dataset.limpa!=null)){Object.assign(S,semP);S.sel=null}else if(b.id==='mais')S.tudo=!S.tudo;else return;const f=b.id;draw();if(f)$(f)?.focus()});
+function irSim(k){const o=DPS.find(o=>o.id===k.split('|')[0]),h=S.h;Object.assign(Q,{v:S.v,b:o.b,o:k,s:segDe(o),r:S.venc==='i'?'i':'r'},h%365===0?{n:h/365,u:'a'}:h>=30?{n:Math.round(h*12/365),u:'m'}:{n:h,u:'d'});sim();vai('/simulador/')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){S.v=+b.dataset.v;S.sel=null}else if(b.dataset.seg){S.seg=b.dataset.seg;S.sel=null}else if(b.dataset.pr){S.prem=b.dataset.pr==='1';S.sel=null}else if(b.dataset.s){irSim(b.dataset.s);return}else if(b.id==='b-lista'){desce('lista');return}else if(b.dataset.bk!=null){S.bk=S.bk===b.dataset.bk?'':b.dataset.bk;S.sel=null}else if(b.id==='cb-v'){desce('lado');return}else if(b.id==='cb-x')S.sel=null;else if(b.dataset.h){S.h=+b.dataset.h;S.sel=null}else if(b.dataset.ab)S.ab=S.ab===b.dataset.ab?'':b.dataset.ab;else if((b.id==='limpa'||b.dataset.limpa!=null)){Object.assign(S,semP);S.sel=null}else if(b.id==='mais')S.tudo=!S.tudo;else return;const f=b.id;draw();if(f)$(f)?.focus()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.k){let a=S.sel?cs.map(key):[];a=t.checked?[...a,t.dataset.k].slice(0,3):a.filter(k=>k!==t.dataset.k);S.sel=a.length?a:null;draw();document.getElementById(t.id)?.focus()}
-  else if(['ord','seg','bk','venc','ref','lev','novo'].includes(t.id)){S[t.id]=t.type==='checkbox'?t.checked:t.value;S.sel=null;draw()}});
+  else if(['ord','bk','venc','ref','lev','novo'].includes(t.id)){S[t.id]=t.type==='checkbox'?t.checked:t.value;S.sel=null;draw()}});
 const ro=new ResizeObserver(graf);ro.observe($('cht').parentElement);
 const ro2=new ResizeObserver(graf2);ro2.observe($('q-cht').parentElement);
 // /simulador/#banco=BAI abre já com o banco escolhido
